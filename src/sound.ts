@@ -1,0 +1,84 @@
+// A soft steam whistle and wheel sounds, synthesized locally on first touch.
+export class RailwaySound {
+  private ctx?: AudioContext
+  private master?: GainNode
+  private pipe?: GainNode
+  private noise?: AudioBuffer
+  private lastBeat = 0
+  private held = false
+  muted = false
+  enable() {
+    if (!window.AudioContext) return
+    if (!this.ctx) {
+      const ctx = (this.ctx = new AudioContext())
+      const master = (this.master = ctx.createGain())
+      master.gain.value = this.muted ? 0 : 0.38
+      master.connect(ctx.destination)
+      const pipe = (this.pipe = ctx.createGain())
+      pipe.gain.value = 0
+      pipe.connect(master)
+      for (const [pitch, volume] of [
+        [372, 0.19],
+        [468, 0.085],
+        [557, 0.07],
+        [747, 0.017],
+      ]) {
+        const osc = ctx.createOscillator(),
+          amp = ctx.createGain()
+        amp.gain.value = volume
+        osc.frequency.value = pitch
+        osc.connect(amp).connect(pipe)
+        osc.start()
+      }
+      const buf = (this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate))
+      const data = buf.getChannelData(0)
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+    }
+    if (this.ctx.state !== 'running') void this.ctx.resume()
+  }
+  mute(off: boolean) {
+    this.muted = off
+    if (this.ctx) this.master?.gain.setTargetAtTime(off ? 0 : 0.38, this.ctx.currentTime, 0.025)
+  }
+  whistle(on: boolean) {
+    if (!this.ctx || !this.pipe || this.held === on) return
+    this.held = on
+    const t = this.ctx.currentTime,
+      g = this.pipe.gain
+    g.cancelScheduledValues(t)
+    if (on) {
+      g.setTargetAtTime(1, t, 0.045)
+      this.puff(t, 1400, 0.25, 0.24)
+    } else {
+      g.setTargetAtTime(Math.max(0.48, g.value), t, 0.025)
+      g.setTargetAtTime(0, t + 0.09, 0.075)
+    }
+  }
+  private puff(t: number, hz: number, volume: number, seconds: number) {
+    const ctx = this.ctx!,
+      src = ctx.createBufferSource(),
+      filter = ctx.createBiquadFilter(),
+      amp = ctx.createGain()
+    src.buffer = this.noise!
+    filter.type = 'lowpass'
+    filter.frequency.value = hz
+    amp.gain.setValueAtTime(0, t)
+    amp.gain.linearRampToValueAtTime(volume, t + 0.009)
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + seconds)
+    src.connect(filter).connect(amp).connect(this.master!)
+    src.start(t)
+    src.stop(t + seconds)
+  }
+  beat(d: number) {
+    const beat = Math.floor(d / 66)
+    if (beat === this.lastBeat) return
+    this.lastBeat = beat
+    if (!this.ctx || this.muted || this.ctx.state !== 'running') return
+    const t = this.ctx.currentTime
+    this.puff(t, 320, 0.53, 0.145)
+    this.puff(t + 0.015, beat % 2 ? 930 : 720, 0.13, 0.28)
+  }
+  dispose() {
+    void this.ctx?.close()
+  }
+}

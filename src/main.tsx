@@ -1,0 +1,92 @@
+import { useEffect, useRef, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { drive, controls } from './drive'
+import { Views, Switches, Whistle, Throttle } from './Controls'
+import { ReviewFloatingWindow } from './kit/harness/floating-window'
+import { AssetGallery } from './kit/gallery/frame'
+import './style.css'
+
+function Game() {
+  const [state] = useState(controls),
+    canvas = useRef<HTMLCanvasElement>(null)
+  const [view, select] = useState(state.view)
+  useEffect(() => {
+    state.view = view
+  }, [view, state])
+  useEffect(() => drive(canvas.current!, state, () => select((i) => (i + 1) % 3)), [state])
+  return (
+    <main
+      data-view={view}
+      className="game toy"
+      onContextMenu={(e) => e.preventDefault()}
+      onPointerUpCapture={() => state.sound.enable()}
+      onPointerDownCapture={() => state.sound.enable()}
+    >
+      <canvas ref={canvas} aria-label="知乐号穿行在落日云海间" />
+      <h1>
+        云间列车
+        <svg viewBox="0 0 194 18" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M0 9Q31 5 83 8Q36 12 0 9M194 9Q160 5 111 8Q163 12 194 9M97 0Q99 7 107 9Q99 10 97 18Q95 10 87 9Q95 7 97 0"
+          />
+        </svg>
+      </h1>
+      <Switches state={state} />
+      <Whistle state={state} />
+      <Views view={view} select={select} />
+      <Throttle state={state} />
+    </main>
+  )
+}
+function Samples() {
+  const [state] = useState(controls)
+  useEffect(() => () => state.sound.dispose(), [state])
+  const [view, select] = useState(1)
+  const items = [
+    <Whistle state={state} />,
+    <Throttle state={state} />,
+    <Views view={view} select={select} />,
+    <Switches state={state} />,
+  ].map((part, i) => ({
+    id: ['Whistle', 'Throttle', 'Views', 'Switches'][i],
+    kind: 'component' as const,
+    group: '驾驶',
+    title: ['汽笛', '驾驶杆', '观察视角', '车灯与声音'][i],
+    importPath: 'src/Controls.tsx',
+    source: '云间列车',
+    specimen: (
+      <div className="toy sample" onPointerDownCapture={() => state.sound.enable()}>
+        {part}
+      </div>
+    ),
+  }))
+  return <AssetGallery title="云间列车 · 构件区" specimens={items} />
+}
+function App() {
+  const [hash, route] = useState(location.hash)
+  useEffect(() => {
+    const change = () => route(location.hash)
+    window.addEventListener('hashchange', change)
+    return () => window.removeEventListener('hashchange', change)
+  }, [])
+  const samples = hash === '#assets'
+  return (
+    <>
+      {samples ? <Samples /> : <Game />}
+      {(samples || hash === '#app') && (
+        <ReviewFloatingWindow
+          className="top-28"
+          globalControls={
+            <div className="flex gap-4 underline">
+              <a href="#app">应用原型</a>
+              <a href="#assets">构件区</a>
+              <a href="#play">自由驾驶</a>
+            </div>
+          }
+        />
+      )}
+    </>
+  )
+}
+createRoot(document.getElementById('root')!).render(<App />)
