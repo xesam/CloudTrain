@@ -19,7 +19,7 @@ function stud(c: Brush, x: number, y: number, r = 2) {
   oval(c, x, y, r, r, sun)
 }
 // Wheel coordinates are relative to the rail. All axles roll the same distance.
-function wheel(c: Brush, x: number, r: number, distance: number) {
+export function wheel(c: Brush, x: number, r: number, distance: number) {
   c.save()
   c.translate(x, -r)
   c.scale(r / 42, r / 42)

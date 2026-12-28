@@ -12,7 +12,10 @@ export function tunnelAt(distance: number) {
   const whistleX = 171
   const depth = Math.min(whistleX - start, start + length - whistleX)
   const inside = Math.min(1, Math.max(0, depth / 230))
-  return { start, inside: inside * inside * (3 - 2 * inside) }
+  // A meeting needs open space ahead and room for the mountain to clear the cab.
+  const openTrack = start > 3000 || start < -length - 650
+  const clearance = Math.max(0, Math.min(1, Math.max(start - 450, -start - length) / 600))
+  return { start, inside: inside * inside * (3 - 2 * inside), openTrack, clearance }
 }
 
 // A cutaway through the mountain keeps the wheels and passengers visible.

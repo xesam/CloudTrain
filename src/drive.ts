@@ -4,13 +4,14 @@ import { cameraGestures, framing } from './camera'
 import { train, trainLengthBehindCab } from './train'
 import { RailwaySound } from './sound'
 import { tunnel, tunnelAt } from './tunnel'
+import { Visitor, visitorTrack } from './visitor'
 
 export function controls() {
   return { view: 1, speed: 0.45, horn: false, burst: 0, light: true, sound: new RailwaySound() }
 }
 export type Controls = ReturnType<typeof controls>
 
-function steam(c: Brush, time: number, speed: number, blast: number, clouds: number) {
+function steam(c: Brush, time: number, speed: number, clouds: number) {
   const rand = random(358)
   const opacity = c.globalAlpha
   const drift = (110 + speed * 770) * (1 + 1.35 * clouds)
@@ -29,6 +30,8 @@ function steam(c: Brush, time: number, speed: number, blast: number, clouds: num
     const age = j * 0.003
     oval(c, 359 - age * drift, -212 - 148 * Math.sqrt(age + 0.012), 8 + j * 0.28, 9, '#fff3da')
   }
+}
+function whistleSteam(c: Brush, blast: number, time: number) {
   if (blast > 0) {
     c.globalAlpha = blast
     for (let j = 0; j < 9; j++) {
@@ -45,6 +48,8 @@ export function drive(
 ) {
   const c = canvas.getContext('2d', { alpha: false })!,
     sky = makeSky()
+  const visitor = new Visitor()
+  const reply = () => state.sound.reply()
   let frame = 0,
     previous = 0,
     distance = 0,
@@ -82,13 +87,16 @@ export function drive(
     time += dt
     v += Math.sign(state.speed - v) * Math.min(Math.abs(state.speed - v), dt * 0.72)
     distance += v * 390 * dt
-    const { start, inside } = tunnelAt(distance)
+    const { start, inside, openTrack, clearance } = tunnelAt(distance)
     state.sound.setTunnel(inside)
     state.sound.beat(distance)
     blast = state.horn || state.burst ? 1 : Math.max(0, blast - dt * 2.3)
-    state.burst = 0
     camera += (state.view - camera) * (1 - Math.exp(-dt * 6.5))
     const { close, clouds, scale, rail, x } = framing(w, h, camera)
+    const track = visitorTrack(w, h, rail, scale, close)
+    track.visibility *= clearance
+    visitor.update(dt, time, v, openTrack, Boolean(state.horn || state.burst), track, reply)
+    state.burst = 0
     engineStart = x - trainLengthBehindCab * scale - 10
     const margin = Math.max(0, (48 - 226 * scale) / 2)
     engineTop = rail - 226 * scale - margin
@@ -98,14 +106,23 @@ export function drive(
       right = (w - x) / scale
     c.setTransform(dpr, 0, 0, dpr, 0, 0)
     sky(c, w, h, time, distance, close, clouds, false)
+    visitor.draw(c, track, distance, time)
     c.save()
     c.translate(x, rail)
     c.scale(scale, scale)
     bridge(c, distance, left, right, (h - rail) / scale)
     tunnel(c, start, left, right, (h - rail) / scale, time, blast)
     c.save()
-    c.globalAlpha = 1 - inside * 0.6
-    steam(c, time, v, blast, clouds)
+    // Let the exhaust trail back horizontally during a meeting so the bear stays visible.
+    const passing = visitor.presence * track.visibility
+    c.translate(0, -228)
+    c.scale(1, 1 - 0.68 * passing)
+    c.translate(0, 228)
+    c.globalAlpha = (1 - inside * 0.6) * (1 - 0.86 * passing)
+    steam(c, time, v, clouds)
+    c.restore()
+    c.save()
+    whistleSteam(c, blast, time)
     c.restore()
     train(c, distance, state.light, -left)
     if (inside > 0) {

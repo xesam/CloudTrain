@@ -78,6 +78,30 @@ export class RailwaySound {
       g.setTargetAtTime(0, t + 0.09, 0.075)
     }
   }
+  reply() {
+    const ctx = this.ctx
+    if (!ctx || !this.master || this.muted) return
+    const t = ctx.currentTime
+    // A single distant, lower steam whistle with a softly falling pitch.
+    for (const [pitch, level] of [
+      [283, 0.14],
+      [426, 0.052],
+      [568, 0.025],
+    ]) {
+      const osc = ctx.createOscillator(),
+        volume = ctx.createGain()
+      osc.frequency.setValueAtTime(pitch * 0.96, t)
+      osc.frequency.linearRampToValueAtTime(pitch, t + 0.08)
+      osc.frequency.linearRampToValueAtTime(pitch * 0.98, t + 0.42)
+      volume.gain.setValueAtTime(0, t)
+      volume.gain.linearRampToValueAtTime(level, t + 0.065)
+      volume.gain.setTargetAtTime(0, t + 0.27, 0.064)
+      osc.connect(volume).connect(this.master)
+      osc.start(t)
+      osc.stop(t + 0.72)
+    }
+    this.puff(t, 1050, 0.12, 0.42)
+  }
   private puff(t: number, hz: number, volume: number, seconds: number) {
     const ctx = this.ctx!,
       src = ctx.createBufferSource(),
