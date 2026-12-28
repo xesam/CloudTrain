@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, type PointerEvent } from 'react'
 import {
+  Cloud,
   MountainSnow,
   TrainFront,
   ShipWheel,
@@ -16,12 +17,12 @@ import type { Controls } from './drive'
 export function Views({ view, select }: { view: number; select: (i: number) => void }) {
   return (
     <div className="views" role="group" aria-label="观察视角">
-      {[MountainSnow, TrainFront, ShipWheel].map((Icon, i) => (
+      {[Cloud, MountainSnow, TrainFront, ShipWheel].map((Icon, i) => (
         <button
           key={i}
-          aria-label={['风景视角', '跟随视角', '车轮视角'][i]}
-          aria-pressed={view === i}
-          onClick={() => select(i)}
+          aria-label={['云海远景', '风景视角', '跟随视角', '车轮视角'][i]}
+          aria-pressed={Math.round(view) === i - 1}
+          onClick={() => select(i - 1)}
         >
           <Icon />
         </button>

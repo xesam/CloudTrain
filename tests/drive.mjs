@@ -23,7 +23,9 @@ try {
     await page.screenshot({ path: 'dist/view-' + index + '.png' })
   }
   await page.touchscreen.tap(422, 385)
-  assert.equal(await page.getByLabel('风景视角').getAttribute('aria-pressed'), 'true')
+  assert.equal(await page.getByLabel('云海远景').getAttribute('aria-pressed'), 'true')
+  await page.waitForTimeout(1300)
+  await page.screenshot({ path: 'dist/clouds.png' })
   for (const name of ['车灯', '声音']) {
     for (const value of ['false', 'true']) {
       await click(name)
@@ -42,6 +44,36 @@ try {
   const left = { x: hornBox.x + hornBox.width * 0.5, y: hornBox.y + hornBox.height * 0.65, id: 1 }
   const session = await page.context().newCDPSession(page)
   const touch = (type, ...touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints })
+  const fingers = (gap) => [
+    { x: 512 - gap / 2, y: 478, id: 1 },
+    { x: 512 + gap / 2, y: 478, id: 2 },
+  ]
+  const active = async (name) =>
+    assert.equal(await page.getByLabel(name).getAttribute('aria-pressed'), 'true')
+  await click('跟随视角')
+  await touch('touchStart', ...fingers(560))
+  await touch('touchMove', ...fingers(270))
+  await page.waitForTimeout(100)
+  await active('风景视角')
+  await touch('touchMove', ...fingers(100))
+  await touch('touchEnd')
+  await page.waitForTimeout(950)
+  await active('云海远景')
+  await page.screenshot({ path: 'dist/pinch.png' })
+  await touch('touchStart', ...fingers(60))
+  await touch('touchMove', ...fingers(650))
+  await touch('touchEnd')
+  await page.waitForTimeout(120)
+  await active('车轮视角')
+  await click('云海远景')
+  await active('云海远景')
+  await page.mouse.move(500, 320)
+  await page.mouse.wheel(0, -250)
+  await page.waitForTimeout(120)
+  await active('风景视角')
+  await page.mouse.wheel(0, 900)
+  await page.waitForTimeout(120)
+  await active('云海远景')
   await touch('touchStart', left)
   await touch('touchStart', left, right(0.5))
   await touch('touchMove', left, right(0.02))
@@ -56,6 +88,9 @@ try {
   await touch('touchEnd')
   await page.waitForTimeout(100)
   assert.equal(await pull(), 'translateY(0px)')
+  await active('云海远景')
+  await page.waitForTimeout(1000)
+  await page.screenshot({ path: 'dist/parked.png' })
   await click('跟随视角')
   await page.waitForTimeout(1100)
   for (const [width, height] of [

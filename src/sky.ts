@@ -89,10 +89,19 @@ export function makeSky() {
   ctx.putImageData(dots, 0, 0)
   const stars = Array.from({ length: 80 }, () => [rand(), rand() * 0.35, rand() * 1.5])
   const flecks = Array.from({ length: 42 }, () => [rand(), rand(), rand()])
-  function paint(c: Brush, w: number, h: number, t: number, d: number, zoom: number, front: boolean) {
+  function paint(
+    c: Brush,
+    w: number,
+    h: number,
+    t: number,
+    d: number,
+    zoom: number,
+    clouds: number,
+    front: boolean,
+  ) {
     const unit = h / 900,
       sx = w * 0.767,
-      sy = h * 0.337
+      sy = h * (0.337 - clouds * 0.11)
     if (!front) {
       const sky = c.createLinearGradient(0, 0, 0, h)
       for (const [pos, color] of [
@@ -131,26 +140,30 @@ export function makeSky() {
           )
       }
     }
+    const horizon = [0.245, 0.335, 0.405, 0.48, 0.56, 0.731, 0.81, 0.91]
     const levels = [0.39, 0.46, 0.52, 0.59, 0.68, 0.865, 0.935, 1.015]
     for (let i = front ? 5 : 0; i < (front ? 8 : 5); i++) {
       const scale = unit * (0.55 + i * 0.07),
         sw = 2048 * scale
       const offset =
         ((d * [0.012, 0.028, 0.056, 0.101, 0.175, 0.315, 0.45, 0.67][i] + t * (4 + i)) * unit) % sw
-      const y = h * (levels[i] + zoom * 0.19) - scale * 245
+      const y = h * (levels[i] + (horizon[i] - levels[i]) * clouds + zoom * 0.19) - scale * 245
+      // The nearest crest can pass over the locomotive without hiding it completely.
+      if (i === 5) c.globalAlpha = 1 - 0.32 * clouds
       for (let x = -offset; x < w; x += sw) c.drawImage(banks[i], x, y, sw + 0.6, 880 * scale)
+      c.globalAlpha = 1
     }
     if (!front) {
       halo(c, sx, sy + h * 0.05, h * 0.29, '#ffe7886e')
       balloon(
         c,
         w * (0.192 + 0.03 * Math.sin(t * 0.073)),
-        h * (0.278 + 0.019 * Math.sin(t * 0.36)),
-        unit * 0.87,
+        h * (0.278 - clouds * 0.096 + 0.019 * Math.sin(t * 0.36)),
+        unit * (0.87 - 0.34 * clouds),
       )
       for (let i = 0; i < 5; i++) {
         const xx = (0.52 + i * 0.037 + 0.027 * Math.sin(t * 0.19)) * w,
-          yy = (0.27 - 0.045 * Math.sin(i * 1.02) + 0.016 * Math.cos(t * 0.36 + i)) * h
+          yy = (0.27 - clouds * 0.117 - 0.045 * Math.sin(i * 1.02) + 0.016 * Math.cos(t * 0.36 + i)) * h
         const wing = (4 + Math.sin(4 * t + i * 2) * 4) * unit
         c.save()
         c.translate(xx, yy)
@@ -179,13 +192,14 @@ export function makeSky() {
   return paint
 }
 
-export function bridge(c: Brush, d: number, left: number, right: number) {
+export function bridge(c: Brush, d: number, left: number, right: number, depth: number) {
   const span = 960,
     offset = -(d + 290) % span
   const metal = '#502635',
     dark = '#342039',
     lit = '#a64439'
-  for (let x = offset - span; x < right + span; x += span) {
+  const start = offset + Math.floor((left - offset) / span) * span
+  for (let x = start; x < right + span; x += span) {
     if (x + span < left) continue
     const cable = (z: number) => -191 + (4 * z * (span - z) * 169) / (span * span)
     c.beginPath()
@@ -203,7 +217,7 @@ export function bridge(c: Brush, d: number, left: number, right: number) {
     c.fillRect(x - 18, -192, 36, 3)
     c.fillStyle = dark
     c.fillRect(x - 4, -166, 10, 162)
-    c.fillRect(x - 21, 31, 42, 480)
+    c.fillRect(x - 21, 31, 42, Math.max(depth, 480))
     oval(c, x, -204, 4, 4, '#ffe787')
     halo(c, x, -204, 16, '#ff9f39bb')
     c.beginPath()

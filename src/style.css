@@ -316,3 +316,8 @@
     height: 17em;
   }
 }
+@media (max-width: 430px) and (orientation: portrait) {
+  .game .views {
+    bottom: calc(3.4 * var(--pad));
+  }
+}

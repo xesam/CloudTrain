@@ -198,8 +198,9 @@ function locomotive(c: Brush, d: number, light: boolean) {
     oval(c, 420, -130, 7, 14, '#fffeda')
   }
 }
+export const trainLengthBehindCab = 5 * 352
 export function train(c: Brush, distance: number, light: boolean, extent: number) {
-  for (let x = -352; x > -extent - 352; x -= 352) {
+  for (let x = -352; x >= -trainLengthBehindCab && x > -extent - 352; x -= 352) {
     c.save()
     c.translate(x, 0)
     coach(c, distance, x === -352)

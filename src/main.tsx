@@ -13,10 +13,10 @@ function Game() {
   useEffect(() => {
     state.view = view
   }, [view, state])
-  useEffect(() => drive(canvas.current!, state, () => select((i) => (i + 1) % 3)), [state])
+  useEffect(() => drive(canvas.current!, state, select), [state])
   return (
     <main
-      data-view={view}
+      data-view={Math.round(view)}
       className="game toy"
       onContextMenu={(e) => e.preventDefault()}
       onPointerUpCapture={() => state.sound.enable()}

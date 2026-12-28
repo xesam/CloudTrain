@@ -1,6 +1,7 @@
 import { halo, oval, random, type Brush } from './paint'
 import { bridge, makeSky } from './sky'
-import { train } from './train'
+import { cameraGestures, framing } from './camera'
+import { train, trainLengthBehindCab } from './train'
 import { RailwaySound } from './sound'
 
 export function controls() {
@@ -8,13 +9,14 @@ export function controls() {
 }
 export type Controls = ReturnType<typeof controls>
 
-function steam(c: Brush, time: number, speed: number, blast: number) {
+function steam(c: Brush, time: number, speed: number, blast: number, clouds: number) {
   const rand = random(358)
+  const drift = (110 + speed * 770) * (1 + 1.35 * clouds)
   for (let i = 35; i >= 0; i--) {
     const age = ((i + time * 14) % 36) / 36
-    const x = 359 - age * (110 + speed * 770) + Math.sin(age * 13 + time) * age * 18
+    const x = 359 - age * drift + Math.sin(age * 13 + time) * age * 18
     const y = -210 - 148 * Math.sqrt(age + 0.012) - 33 * age * Math.cos(time + age * 10)
-    const r = (8 + age * 62) * (0.84 + rand() * 0.3)
+    const r = (8 + age * (62 + clouds * 23)) * (0.84 + rand() * 0.3)
     c.globalAlpha = 0.9 * (1 - age ** 1.4)
     oval(c, x, y, r * 1.22, r, '#ffcfb8')
     for (let j = 0; j < 4; j++)
@@ -23,14 +25,7 @@ function steam(c: Brush, time: number, speed: number, blast: number) {
   c.globalAlpha = 0.9
   for (let j = 0; j <= 10; j++) {
     const age = j * 0.003
-    oval(
-      c,
-      359 - age * (110 + speed * 770),
-      -212 - 148 * Math.sqrt(age + 0.012),
-      8 + j * 0.28,
-      9,
-      '#fff3da',
-    )
+    oval(c, 359 - age * drift, -212 - 148 * Math.sqrt(age + 0.012), 8 + j * 0.28, 9, '#fff3da')
   }
   if (blast > 0) {
     c.globalAlpha = blast
@@ -41,7 +36,11 @@ function steam(c: Brush, time: number, speed: number, blast: number) {
   }
   c.globalAlpha = 1
 }
-export function drive(canvas: HTMLCanvasElement, state: Controls, nextView: () => void) {
+export function drive(
+  canvas: HTMLCanvasElement,
+  state: Controls,
+  select: (fn: (view: number) => number) => void,
+) {
   const c = canvas.getContext('2d', { alpha: false })!,
     sky = makeSky()
   let frame = 0,
@@ -67,10 +66,12 @@ export function drive(canvas: HTMLCanvasElement, state: Controls, nextView: () =
   let engineTop = 0,
     engineBottom = 0,
     engineEnd = 0
-  function tapTrain(e: MouseEvent) {
-    if (e.clientX <= engineEnd && e.clientY >= engineTop && e.clientY <= engineBottom) nextView()
-  }
-  canvas.addEventListener('click', tapTrain)
+  let engineStart = 0
+  const detach = cameraGestures(
+    canvas,
+    select,
+    (x, y) => x >= engineStart && x <= engineEnd && y >= engineTop && y <= engineBottom,
+  )
   function draw(now: number) {
     frame = requestAnimationFrame(draw)
     if (!w || !h) return
@@ -83,24 +84,21 @@ export function drive(canvas: HTMLCanvasElement, state: Controls, nextView: () =
     blast = state.horn || state.burst ? 1 : Math.max(0, blast - dt * 2.3)
     state.burst = 0
     camera += (state.view - camera) * (1 - Math.exp(-dt * 6.5))
-    const close = Math.max(0, camera - 1),
-      far = Math.max(0, 1 - camera)
-    const scale =
-      Math.min(w / 1140, h / 770) * (1 - far * 0.58) * (1 - close) + close * Math.min(w / 435, h / 315)
-    const rail = h * (0.63 + far * 0.025 + close * 0.025),
-      x = w * (0.53 + far * 0.04 - close * 0.1) - scale * 189
-    engineTop = rail - 226 * scale
-    engineEnd = x + 452 * scale
-    engineBottom = rail
+    const { close, clouds, scale, rail, x } = framing(w, h, camera)
+    engineStart = x - trainLengthBehindCab * scale - 10
+    const margin = Math.max(0, (48 - 226 * scale) / 2)
+    engineTop = rail - 226 * scale - margin
+    engineEnd = x + 452 * scale + 10
+    engineBottom = rail + margin
     const left = -x / scale,
       right = (w - x) / scale
     c.setTransform(dpr, 0, 0, dpr, 0, 0)
-    sky(c, w, h, time, distance, close, false)
+    sky(c, w, h, time, distance, close, clouds, false)
     c.save()
     c.translate(x, rail)
     c.scale(scale, scale)
-    bridge(c, distance, left, right)
-    steam(c, time, v, blast)
+    bridge(c, distance, left, right, (h - rail) / scale)
+    steam(c, time, v, blast, clouds)
     train(c, distance, state.light, -left)
     if (blast > 0 && close > 0.4)
       halo(
@@ -114,11 +112,11 @@ export function drive(canvas: HTMLCanvasElement, state: Controls, nextView: () =
             .padStart(2, '0'),
       )
     c.restore()
-    sky(c, w, h, time, distance, close, true)
+    sky(c, w, h, time, distance, close, clouds, true)
   }
   frame = requestAnimationFrame(draw)
   return () => {
-    canvas.removeEventListener('click', tapTrain)
+    detach()
     observer.disconnect()
     cancelAnimationFrame(frame)
     state.sound.dispose()
