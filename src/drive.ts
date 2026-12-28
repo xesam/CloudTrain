@@ -3,6 +3,7 @@ import { bridge, makeSky } from './sky'
 import { cameraGestures, framing } from './camera'
 import { train, trainLengthBehindCab } from './train'
 import { RailwaySound } from './sound'
+import { tunnel, tunnelAt } from './tunnel'
 
 export function controls() {
   return { view: 1, speed: 0.45, horn: false, burst: 0, light: true, sound: new RailwaySound() }
@@ -11,18 +12,19 @@ export type Controls = ReturnType<typeof controls>
 
 function steam(c: Brush, time: number, speed: number, blast: number, clouds: number) {
   const rand = random(358)
+  const opacity = c.globalAlpha
   const drift = (110 + speed * 770) * (1 + 1.35 * clouds)
   for (let i = 35; i >= 0; i--) {
     const age = ((i + time * 14) % 36) / 36
     const x = 359 - age * drift + Math.sin(age * 13 + time) * age * 18
     const y = -210 - 148 * Math.sqrt(age + 0.012) - 33 * age * Math.cos(time + age * 10)
     const r = (8 + age * (62 + clouds * 23)) * (0.84 + rand() * 0.3)
-    c.globalAlpha = 0.9 * (1 - age ** 1.4)
+    c.globalAlpha = opacity * 0.9 * (1 - age ** 1.4)
     oval(c, x, y, r * 1.22, r, '#ffcfb8')
     for (let j = 0; j < 4; j++)
       oval(c, x + (rand() - 0.45) * 1.85 * r, y - r * rand(), r * 0.78, r * 0.73, '#fff4d7')
   }
-  c.globalAlpha = 0.9
+  c.globalAlpha = opacity * 0.9
   for (let j = 0; j <= 10; j++) {
     const age = j * 0.003
     oval(c, 359 - age * drift, -212 - 148 * Math.sqrt(age + 0.012), 8 + j * 0.28, 9, '#fff3da')
@@ -80,6 +82,8 @@ export function drive(
     time += dt
     v += Math.sign(state.speed - v) * Math.min(Math.abs(state.speed - v), dt * 0.72)
     distance += v * 390 * dt
+    const { start, inside } = tunnelAt(distance)
+    state.sound.setTunnel(inside)
     state.sound.beat(distance)
     blast = state.horn || state.burst ? 1 : Math.max(0, blast - dt * 2.3)
     state.burst = 0
@@ -98,8 +102,24 @@ export function drive(
     c.translate(x, rail)
     c.scale(scale, scale)
     bridge(c, distance, left, right, (h - rail) / scale)
+    tunnel(c, start, left, right, (h - rail) / scale, time, blast)
+    c.save()
+    c.globalAlpha = 1 - inside * 0.6
     steam(c, time, v, blast, clouds)
+    c.restore()
     train(c, distance, state.light, -left)
+    if (inside > 0) {
+      c.save()
+      c.globalAlpha = inside * (1 - clouds * 0.8)
+      c.fillStyle = '#30245435'
+      c.fillRect(left, -rail / scale, right - left, h / scale)
+      c.globalAlpha = inside
+      c.globalCompositeOperation = 'screen'
+      for (let i = 1; i <= 5; i++) halo(c, 164 - 352 * i, -120, 182, '#ff952b70')
+      if (state.light) halo(c, 440, -130, 188, '#ffda5db5')
+      halo(c, 80, -165, 88, '#ffa34d81')
+      c.restore()
+    }
     if (blast > 0 && close > 0.4)
       halo(
         c,

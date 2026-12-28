@@ -14,12 +14,21 @@
 
 ![知乐号穿过云海](docs/云海远景.jpg)
 
+## 星光隧道
+
+以默认速度行驶约 25 秒，知乐号就会驶入第一座山洞。洞里有六盏星星灯，按住汽笛时灯光会变亮，松开后能听见三声逐渐变轻的回音。把驾驶杆拉到底，可以停车听回声。重新向上推，火车就会开回晚霞里。
+
+![知乐号在星星灯下](docs/星光隧道.jpg)
+
+隧道按路程循环出现。默认速度下每圈约 77 秒，穿过隧道约需 16 秒。车灯与声音仍可单独关闭。洞内保留了侧面视野，方便观察车轮。
+
 ## 版本记录
 
 游戏在独立的 CloudTrain 仓库中维护，每个版本以一次本地提交和对应的 Git 标签保存。构建产物不纳入版本控制。
 
 | Git 标签 | 内容 |
 | --- | --- |
+| v1.2.0 | 星光隧道、洞内灯光和汽笛回声 |
 | v1.1.0 | 云海远景、双指与滚轮缩放、完整列车及远景桥梁 |
 | v1.0.0 | 首个可玩版，包含驾驶、汽笛和三个镜头 |
 
@@ -52,7 +61,7 @@ python3 -m http.server 8080 --directory dist
 
 ## 验证与边界
 
-构建后运行 npm test。测试使用 Playwright 的 Chromium，如在新机器上缺少浏览器，可先运行 npx playwright install chromium。测试覆盖镜头切换、双指捏合与张开、滚轮缩放、灯光、声音开关、双指触控、视口适配和评审入口，截图写入 dist。已检查 1024×768、1194×834、1366×1024 横屏和窄屏布局。尚需在真实 iPad 上试听音量、检查流畅度与小手操作的舒适度。
+构建后运行 npm test。测试使用 Playwright 的 Chromium，如在新机器上缺少浏览器，可先运行 npx playwright install chromium。测试覆盖隧道内外声音采样、静音、洞内停车与再出发、镜头切换、双指捏合与张开、滚轮缩放、灯光、声音开关、双指触控、视口适配和评审入口，截图写入 dist。已检查 1024×768、1194×834、1366×1024 横屏和窄屏布局。尚需在真实 iPad 上试听音量、检查流畅度与小手操作的舒适度。
 
 原型保留了原作的落日、分层云海和悬索桥构图，使用 Canvas 2D 重新绘制场景和车辆，未复制原作着色器。车轮、曲柄和活塞按行程联动，驾驶惯性与音效是玩法近似。汽笛和行车声由 Web Audio 合成。本版只包含一段循环线路，未加入录音、关卡、存档或其他世界。
 
@@ -61,6 +70,6 @@ python3 -m http.server 8080 --directory dist
 
 ## 来源
 
-- 游戏绘制与动作在 src/sky.ts、src/train.ts、src/drive.ts、src/paint.ts 中。游戏控件见 src/Controls.tsx，声音见 src/sound.ts。
+- 游戏绘制与动作在 src/sky.ts、src/tunnel.ts、src/train.ts、src/drive.ts、src/paint.ts 中。游戏控件见 src/Controls.tsx，声音见 src/sound.ts。
 - src/kit 仅包含 UI Proto Creator 的 harness/floating-window、gallery/frame 及其依赖，已将跨包引用改为本地相对路径。评审控件使用工具包默认主题，游戏控件独立绘制。
 - shadcn-admin 快照 e16c87f213a5ba5e45964e9b67c792105ec74d26 提供主题、工具函数和基础组件。shadcn/ui 快照 968d8cb9dc42ae5d52e8fd356cf84596ec832a26 提供按钮。许可文本位于 docs/licenses。

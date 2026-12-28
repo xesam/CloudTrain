@@ -4,6 +4,8 @@ export class RailwaySound {
   private master?: GainNode
   private pipe?: GainNode
   private noise?: AudioBuffer
+  private echo?: GainNode
+  private inside = 0
   private lastBeat = 0
   private held = false
   muted = false
@@ -17,6 +19,23 @@ export class RailwaySound {
       const pipe = (this.pipe = ctx.createGain())
       pipe.gain.value = 0
       pipe.connect(master)
+      // Three progressively quieter reflections. Only the whistle enters the delay line.
+      const echo = (this.echo = ctx.createGain())
+      echo.gain.value = this.inside
+      const wall = ctx.createBiquadFilter()
+      wall.frequency.value = 1050
+      pipe.connect(echo).connect(wall)
+      for (const [seconds, level] of [
+        [0.32, 0.39],
+        [0.63, 0.19],
+        [0.93, 0.09],
+      ]) {
+        const delay = ctx.createDelay(1),
+          reflection = ctx.createGain()
+        delay.delayTime.value = seconds
+        reflection.gain.value = level
+        wall.connect(delay).connect(reflection).connect(master)
+      }
       for (const [pitch, volume] of [
         [372, 0.19],
         [468, 0.085],
@@ -35,6 +54,11 @@ export class RailwaySound {
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
     }
     if (this.ctx.state !== 'running') void this.ctx.resume()
+  }
+  setTunnel(inside: number) {
+    if (this.inside === inside) return
+    this.inside = inside
+    if (this.ctx) this.echo?.gain.setTargetAtTime(inside, this.ctx.currentTime, 0.055)
   }
   mute(off: boolean) {
     this.muted = off
