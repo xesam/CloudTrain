@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import tailwind from '@tailwindcss/vite'
 
@@ -6,6 +7,15 @@ export default defineConfig({
   base: './',
   plugins: [
     tailwind(),
+    {
+      name: 'license-files',
+      generateBundle() {
+        for (const path of ['LICENSE', 'docs/licenses/shadcn-admin-LICENSE', 'docs/licenses/shadcn-ui-LICENSE']) {
+          const fileName = 'licenses/' + (path === 'LICENSE' ? 'cloud-train' : path.split('/').pop()) + '.txt'
+          this.emitFile({ type: 'asset', fileName, source: readFileSync(path, 'utf8') })
+        }
+      },
+    },
     {
       name: 'offline-page',
       enforce: 'post',

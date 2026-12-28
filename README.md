@@ -1,8 +1,10 @@
 # 云间列车
 
-献给知乐。爸爸陪你开着知乐号，穿过晚霞和云海。
+知乐开着知乐号，穿过晚霞和云海。
 
-[知乐的旅行手记](docs/旅程与计划.md) · [下一站，云海鲸鱼](docs/旅程与计划.md#下一站云海鲸鱼) · [后续路线](docs/旅程与计划.md#后续路线) · [隐藏彩蛋](docs/旅程与计划.md#隐藏彩蛋)
+我看到 https://github.com/incarnation-gem/sunset-cloud-train，然后继续了。
+
+在线游玩：https://xesam.github.io/CloudTrain/
 
 ![知乐号驶过悬索桥](docs/知乐号.jpg)
 
@@ -70,6 +72,10 @@ python3 -m http.server 8080 --directory dist
 
 在同一页面地址末尾添加相应的片段即可切换入口。评审浮窗也可直接切换。样板展示控件自身的反馈，完整的行车反馈请在游戏中体验。
 
+## 部署
+
+推送到 main 分支后，GitHub Actions 会自动构建并发布到 GitHub Pages，也可以在仓库的 Actions 页面手动触发。工作流见 .github/workflows/deploy.yml。首次使用前，需在仓库 Settings → Pages 中将 Source 设为 GitHub Actions。
+
 ## 验证与边界
 
 构建后运行 npm test。测试使用 Playwright 的 Chromium，如在新机器上缺少浏览器，可先运行 npx playwright install chromium。测试覆盖会车鸣笛与重复相遇、隧道内外声音采样、静音、洞内停车与再出发、镜头切换、双指捏合与张开、滚轮缩放、灯光、声音开关、双指触控、视口适配和评审入口，截图写入 dist。已检查 1024×768、1194×834、1366×1024 横屏和窄屏布局。尚需在真实 iPad 上试听音量、检查流畅度与小手操作的舒适度。
@@ -84,3 +90,10 @@ python3 -m http.server 8080 --directory dist
 - 游戏绘制与动作在 src/sky.ts、src/tunnel.ts、src/visitor.ts、src/train.ts、src/drive.ts、src/paint.ts 中。游戏控件见 src/Controls.tsx，声音见 src/sound.ts。
 - src/kit 仅包含 UI Proto Creator 的 harness/floating-window、gallery/frame 及其依赖，已将跨包引用改为本地相对路径。评审控件使用工具包默认主题，游戏控件独立绘制。
 - shadcn-admin 快照 e16c87f213a5ba5e45964e9b67c792105ec74d26 提供主题、工具函数和基础组件。shadcn/ui 快照 968d8cb9dc42ae5d52e8fd356cf84596ec832a26 提供按钮。许可文本位于 docs/licenses。
+
+## 许可
+
+本项目基于 [incarnation-gem/sunset-cloud-train](https://github.com/incarnation-gem/sunset-cloud-train) 的创意继续创作，经原作者同意，以 [MIT 许可](LICENSE) 发布。构建时会将本项目与第三方许可文本一并输出到 dist/licenses。
+
+## 知乐的旅行手记
+[知乐的旅行手记](docs/旅程与计划.md) · [下一站，云海鲸鱼](docs/旅程与计划.md#下一站云海鲸鱼) · [后续路线](docs/旅程与计划.md#后续路线) · [隐藏彩蛋](docs/旅程与计划.md#隐藏彩蛋)
