@@ -5,7 +5,7 @@ import { animationClock } from './animation.mjs'
 const browser = await chromium.launch()
 try {
   const page = await browser.newPage({
-    viewport: { width: 160, height: 120 },
+    viewport: { width: 1024, height: 768 },
     hasTouch: true,
     isMobile: true,
   })
@@ -37,23 +37,33 @@ try {
       const pixels = canvas.getContext('2d').getImageData(0, 0, w, h).data
       let drops = 0,
         green = 0,
-        windows = 0
+        windows = 0,
+        snowcap = 0,
+        red = 0,
+        redX = 0
       for (let i = 0; i < pixels.length; i += 4) {
         const x = (i / 4) % w,
           y = Math.floor(i / 4 / w)
         const r = pixels[i],
           g = pixels[i + 1],
           b = pixels[i + 2]
+        if (x > 380 && x < 505 && y > 279 && y < 284 && b > 200 && g > 196 && r > 166) snowcap++
+        if (y < h * 0.31 && r > 211 && g < 85 && b > 63 && b < 120) {
+          red++
+          redX += x
+        }
         if (y > h * 0.54 && y < h * 0.66 && b > 210 && b - r > 50 && g > 180) drops++
         if (y < h * 0.5 && g > 185 && g - r > 80 && g - b > 45) green++
         if (y > h * 0.4 && y < h * 0.52 && x < w * 0.53 && r > 246 && g > 222 && b > 137) windows++
       }
-      return { drops, green, windows }
+      return { drops, green, windows, snowcap, red, x: redX / red }
     })
   }
   // Fast-forward the preceding encounters on a small canvas, then check the full frame.
   await page.goto(new URL('../dist/index.html', import.meta.url).href)
   await page.locator('canvas').waitFor()
+  await page.setViewportSize({ width: 160, height: 120 })
+  await page.waitForTimeout(100)
   await step(2800)
   await page.getByLabel('汽笛').press('Space')
   await page.setViewportSize({ width: 1024, height: 768 })
@@ -85,8 +95,38 @@ try {
   assert((await volume()) < 0.0001)
   await step(145)
   assert((await scene('dry')).green < 500)
+  await click('跟随视角')
+  await step(100)
+  const full = await scene('snow')
+  const horn = page.getByLabel('汽笛')
+  await click('声音')
+  await horn.focus()
+  await page.keyboard.down('Space')
+  await step(10)
+  const shaken = await scene('shaken')
+  await step(80)
+  const fresh = await scene('fresh')
+  await page.keyboard.up('Space')
+  assert(full.red > 500 && shaken.x > full.x + 30)
+  assert(full.snowcap > 215 && shaken.snowcap < full.snowcap * 0.5 && fresh.snowcap > 215)
+  await horn.tap()
+  await step(10)
+  assert((await scene('snow-again')).snowcap < fresh.snowcap * 0.5)
+  await click('车轮视角')
+  await step(20)
+  assert((await scene('snow-wheels')).red < 100)
+  await click('风景视角')
+  await step(100)
+  assert((await scene('ski')).red > 500)
+  await click('云海远景')
+  await step(40)
+  await scene('snow-clouds')
+  await step(120)
+  assert((await scene('thaw')).red < 100)
   assert.deepEqual(errors, [])
-  console.log('Rain, warm windows, moving and stopped wheels, mute and clearing skies passed.')
+  console.log(
+    'Rain, warm windows, moving and stopped wheels, mute clearing skies, penguin, snow buildup and whistle passed.',
+  )
 } finally {
   await browser.close()
 }

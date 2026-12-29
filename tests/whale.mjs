@@ -90,7 +90,7 @@ try {
   await check(true, false)
   await step(128)
   await check(false, false)
-  await step(1760) // Wait through the flight, island, shower and next passing train.
+  await step(2240) // Wait through the flight, island, shower, snow and next passing train.
   await check(true, false, 'whale-return')
   await lever.press('End')
   await step(245)

@@ -35,7 +35,10 @@ export class Weather {
     this.rain = clearance * smooth(t / 3) * smooth((12 - t) / 3)
     if (t <= 11) this.origin = distance
     this.rainbow = clearance * smooth((t - 11) / 2.5) * smooth((21 - t) / 2)
-    if (t >= 21 || !clearance) this.reserved = false
+    if (t >= 21 || !clearance) {
+      this.reserved = false
+      return true
+    }
   }
 
   backdrop(c: Brush, w: number, h: number, d: number, { rail, clouds }: ReturnType<typeof framing>) {

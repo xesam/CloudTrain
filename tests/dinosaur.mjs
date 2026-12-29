@@ -102,7 +102,7 @@ try {
   assert(scenic.mint > 3500)
   assert.equal(gone.mint, 0)
   // A second island drifts by without moving the train.
-  await step(1724)
+  await step(2204)
   assert((await scene('return')).mint > 3500)
 
   await reset()

@@ -85,7 +85,7 @@ try {
   // A parked driver can greet a second passing train without moving the lever.
   await reset()
   await page.getByRole('slider').press('Home')
-  await step(2214) // The next train arrives after the rainbow.
+  await step(2694) // The next train arrives after the snowfall.
   await horn.press('Space')
   await step(12)
   assert.equal(await voices(), 7)
