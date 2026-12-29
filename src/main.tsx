@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Workshop, WorkshopButton } from './Workshop'
+import { Yard, YardButton } from './Yard'
 import { Garage, GarageButton } from './Garage'
 import { drive, controls } from './drive'
 import { Views, Switches, Whistle, Throttle } from './Controls'
@@ -8,13 +9,14 @@ import { ReviewFloatingWindow } from './kit/harness/floating-window'
 import { AssetGallery } from './kit/gallery/frame'
 import './style.css'
 
+type Panel = 'garage' | 'workshop' | 'yard'
 function Game() {
   const [state] = useState(controls),
     canvas = useRef<HTMLCanvasElement>(null)
   const [view, select] = useState(state.view)
-  const [panel, show] = useState<'garage' | 'workshop' | null>(null)
+  const [panel, show] = useState<Panel | null>(null)
   const [vehicle, setVehicle] = useState(state.vehicle)
-  function open(name: 'garage' | 'workshop') {
+  function open(name: Panel) {
     if (state.horn || state.paused) return
     state.paused = true
     state.sound.setRain(0)
@@ -50,7 +52,9 @@ function Game() {
       <div className="train-tools">
         <GarageButton open={() => open('garage')} />
         <WorkshopButton open={() => open('workshop')} />
+        <YardButton open={() => open('yard')} />
       </div>
+      {panel === 'yard' && <Yard state={state} leave={close} />}
       {panel === 'workshop' && <Workshop state={state} leave={close} />}
       {panel === 'garage' && (
         <Garage

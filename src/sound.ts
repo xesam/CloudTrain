@@ -181,6 +181,13 @@ export class RailwaySound {
     this.puff(t, 640, 0.26, 0.87)
     this.puff(t + 0.18, 2200, 0.13, 0.75)
   }
+  couple() {
+    if (!this.ctx || this.muted) return
+    const t = this.ctx.currentTime
+    this.puff(t, 750, 0.41, 0.096)
+    this.puff(t + 0.092, 2300, 0.23, 0.075)
+    this.puff(t + 0.105, 420, 0.26, 0.14)
+  }
   private lastTool = -1
   service(tool: 'oil' | 'water' | 'coal' | 'wash') {
     if (!this.ctx || this.muted) return

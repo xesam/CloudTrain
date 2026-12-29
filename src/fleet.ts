@@ -1,4 +1,6 @@
 // Sizes use the same rail coordinates as train.ts. Keep the scenery in sync with each vehicle.
+export const capacity = 5,
+  spacing = 352
 export type Roof = [x: number, y: number, width: number]
 type Engine = {
   name: string
@@ -122,8 +124,8 @@ export const fleet = Object.entries(engines).map(([id, vehicle]) => ({
   axles: [...vehicle.drivers, ...vehicle.leading],
   roofs: [
     ...vehicle.roofs,
-    ...Array.from({ length: 5 }, (_, i): Roof => [
-      vehicle.coachRoof[0] - 352 * (i + 1),
+    ...Array.from({ length: capacity }, (_, i): Roof => [
+      vehicle.coachRoof[0] - spacing * (i + 1),
       vehicle.coachRoof[1],
       vehicle.coachRoof[2],
     ]),

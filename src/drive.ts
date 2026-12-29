@@ -1,4 +1,5 @@
-import { fleet } from './fleet'
+import { cargoRoofs, type Cargo } from './cargo'
+import { fleet, capacity, spacing } from './fleet'
 import { Daylight } from './day'
 import { halo, oval, random, type Brush } from './paint'
 import { bridge, makeSky } from './sky'
@@ -16,6 +17,7 @@ import { Visitor, visitorTrack } from './visitor'
 export function controls() {
   return {
     vehicle: fleet[0],
+    loads: [] as Cargo[],
     paused: false,
     distance: 0,
     view: 1,
@@ -104,6 +106,9 @@ export function drive(
     select,
     (x, y) => x >= engineStart && x <= engineEnd && y >= engineTop && y <= engineBottom,
   )
+  let roofs = state.vehicle.roofs,
+    roofEngine = state.vehicle,
+    roofLoads = state.loads
   function draw(now: number) {
     frame = requestAnimationFrame(draw)
     if (!w || !h) return
@@ -121,7 +126,7 @@ export function drive(
     state.sound.beat(distance)
     blast = state.horn || state.burst ? 1 : Math.max(0, blast - dt * 2.3)
     camera += (state.view - camera) * (1 - Math.exp(-dt * 6.5))
-    const view = framing(w, h, camera)
+    const view = framing(w, h, camera, state.loads.length > 0)
     const { close, clouds, scale, rail, x } = view
     const track = visitorTrack(w, h, rail, scale, close)
     track.visibility *= clearance
@@ -197,9 +202,15 @@ export function drive(
       Math.max(weather.rain, winter.snow, daylight.night),
       vehicle,
       blast,
+      state.loads,
     )
-    winter.roofs(c, -left, vehicle.roofs)
-    splashes(c, distance, time, v, weather.rain, vehicle)
+    if (roofEngine !== vehicle || roofLoads !== state.loads) {
+      roofEngine = vehicle
+      roofLoads = state.loads
+      roofs = cargoRoofs(vehicle, state.loads)
+    }
+    winter.roofs(c, -left, roofs)
+    splashes(c, distance, time, v, weather.rain, vehicle.axles, roofs)
     if (inside > 0) {
       c.save()
       c.globalAlpha = inside * (1 - clouds * 0.8)
@@ -207,7 +218,8 @@ export function drive(
       c.fillRect(left, -rail / scale, right - left, h / scale)
       c.globalAlpha = inside
       c.globalCompositeOperation = 'screen'
-      for (let i = 1; i <= 5; i++) halo(c, 164 - 352 * i, -120, 182, '#ff952b70')
+      for (let i = 1 + state.loads.length; i <= capacity; i++)
+        halo(c, 164 - spacing * i, -120, 182, '#ff952b70')
       if (state.light) halo(c, 440, vehicle.lampHeight, 188, '#ffda5db5')
       halo(c, 80, -165, 88, '#ffa34d81')
       c.restore()

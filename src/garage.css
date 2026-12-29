@@ -1,5 +1,6 @@
 .train-tools {
   display: flex;
+  align-items: center;
   gap: var(--u);
   position: absolute;
   left: calc(var(--pad) + 16.8 * var(--u));
@@ -257,7 +258,7 @@
   }
 }
 
-@media (max-width: 375px) and (orientation: portrait) {
+@media (max-width: 505px) and (orientation: portrait) {
   .train-tools {
     left: var(--pad);
     top: calc(var(--pad) + var(--u) * 5.3);

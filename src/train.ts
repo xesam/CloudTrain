@@ -1,4 +1,5 @@
-import { fleet, type Vehicle } from './fleet'
+import { payload, type Cargo } from './cargo'
+import { capacity, spacing, fleet, type Vehicle } from './fleet'
 import { type Brush, box, oval, gradient, line, path, halo, tau } from './paint'
 
 const black = '#271e30',
@@ -452,7 +453,13 @@ export function locomotive(c: Brush, v: Vehicle, d: number, light: boolean, wind
   }
   c.restore()
 }
-export const trainLengthBehindCab = 5 * 352
+export function wagon(c: Brush, v: Vehicle, distance: number, load: Cargo | undefined, blast = 0) {
+  c.save()
+  chassis(c, v, distance, false)
+  if (load) payload(c, load, blast)
+  c.restore()
+}
+export const trainLengthBehindCab = capacity * spacing
 export function train(
   c: Brush,
   distance: number,
@@ -461,13 +468,16 @@ export function train(
   windows: number,
   v: Vehicle,
   blast: number,
+  loads: Cargo[],
 ) {
-  for (let x = -352; x >= -trainLengthBehindCab && x > -extent - 352; x -= 352) {
+  for (let i = 0; i < capacity && i * spacing < extent; i++) {
     c.save()
-    c.translate(x, 0)
-    if (v.type === 'steam') coach(c, distance, x === -352, windows, v)
-    else if (v.type === 'express') express(c, v, distance, windows, false, x === -352)
-    else loadCar(c, v, distance, x === -352, windows)
+    c.translate(-(i + 1) * spacing, 0)
+    const first = i === loads.length
+    if (loads[i]) wagon(c, v, distance, loads[i], blast)
+    else if (v.type === 'steam') coach(c, distance, first, windows, v)
+    else if (v.type === 'express') express(c, v, distance, windows, false, first)
+    else loadCar(c, v, distance, first, windows)
     c.restore()
   }
   locomotive(c, v, distance, light, windows, blast)
