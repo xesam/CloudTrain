@@ -4,6 +4,7 @@ import { cameraGestures, framing } from './camera'
 import { train, trainLengthBehindCab } from './train'
 import { RailwaySound } from './sound'
 import { tunnel, tunnelAt } from './tunnel'
+import { FoxPilot } from './pilot'
 import { CloudWhale } from './whale'
 import { Visitor, visitorTrack } from './visitor'
 
@@ -49,7 +50,9 @@ export function drive(
 ) {
   const c = canvas.getContext('2d', { alpha: false })!
   const whale = new CloudWhale()
-  const sky = makeSky(whale)
+  const pilot = new FoxPilot()
+  const sky = makeSky(whale, pilot)
+  const swoop = () => state.sound.swoop()
   const breathe = () => state.sound.spout()
   const visitor = new Visitor()
   const reply = () => state.sound.reply()
@@ -90,7 +93,8 @@ export function drive(
     time += dt
     v += Math.sign(state.speed - v) * Math.min(Math.abs(state.speed - v), dt * 0.72)
     distance += v * 390 * dt
-    const { start, inside, openTrack, clearance } = tunnelAt(distance)
+    const trackSection = tunnelAt(distance)
+    const { start, inside, openTrack, clearance } = trackSection
     state.sound.setTunnel(inside)
     state.sound.beat(distance)
     blast = state.horn || state.burst ? 1 : Math.max(0, blast - dt * 2.3)
@@ -100,9 +104,19 @@ export function drive(
     const track = visitorTrack(w, h, rail, scale, close)
     track.visibility *= clearance
     const horn = Boolean(state.horn || state.burst)
-    const departed = visitor.update(dt, time, v, openTrack && !whale.reserved, horn, track, reply)
+    const departed = visitor.update(
+      dt,
+      time,
+      v,
+      openTrack && !whale.reserved && !pilot.reserved,
+      horn,
+      track,
+      reply,
+    )
     if (departed) whale.afterMeeting()
-    whale.update(dt, openTrack, clearance, close, Boolean(state.burst), breathe)
+    const newBlast = Boolean(state.burst)
+    if (whale.update(dt, openTrack, clearance, close, newBlast, breathe)) pilot.afterWhale()
+    pilot.update(dt, v, trackSection, close, newBlast, swoop)
     state.burst = 0
     engineStart = x - trainLengthBehindCab * scale - 10
     const margin = Math.max(0, (48 - 226 * scale) / 2)
@@ -121,7 +135,7 @@ export function drive(
     tunnel(c, start, left, right, (h - rail) / scale, time, blast)
     c.save()
     // Let the exhaust trail back horizontally to keep visitors in sight.
-    const passing = Math.max(visitor.presence * track.visibility, whale.visibility)
+    const passing = Math.max(visitor.presence * track.visibility, whale.visibility, pilot.visibility)
     c.translate(0, -228)
     c.scale(1, 1 - 0.68 * passing)
     c.translate(0, 228)

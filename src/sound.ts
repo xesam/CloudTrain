@@ -102,6 +102,14 @@ export class RailwaySound {
     }
     this.puff(t, 1050, 0.12, 0.42)
   }
+  swoop() {
+    if (!this.ctx || this.muted) return
+    const t = this.ctx.currentTime
+    for (let i = 0; i < 10; i++) {
+      const lift = Math.sin((i * Math.PI) / 9)
+      this.puff(t + 0.085 * i, 490 + lift * 940, 0.018 + lift * 0.052, 0.41)
+    }
+  }
   spout() {
     if (!this.ctx || this.muted) return
     const t = this.ctx.currentTime

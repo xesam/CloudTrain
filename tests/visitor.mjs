@@ -85,7 +85,7 @@ try {
   // A parked driver can greet a second passing train without moving the lever.
   await reset()
   await page.getByRole('slider').press('Home')
-  await step(1060)
+  await step(1380) // The second train now follows both the whale and the plane.
   await horn.press('Space')
   await step(12)
   assert.equal(await voices(), 7)

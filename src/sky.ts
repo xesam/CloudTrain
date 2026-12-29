@@ -1,4 +1,5 @@
 import type { framing } from './camera'
+import type { FoxPilot } from './pilot'
 import type { CloudWhale } from './whale'
 import { type Brush, gradient, halo, line, oval, path, random, tau } from './paint'
 
@@ -77,7 +78,7 @@ function balloon(c: Brush, x: number, y: number, s: number) {
   c.fillRect(-8, 31, 16, 4)
   c.restore()
 }
-export function makeSky(whale: CloudWhale) {
+export function makeSky(whale: CloudWhale, pilot: FoxPilot) {
   const banks = colors.map(([a, b, c], i) => bank(23 + i * 11, a, b, c))
   const grain = document.createElement('canvas')
   grain.width = grain.height = 160
@@ -157,7 +158,7 @@ export function makeSky(whale: CloudWhale) {
     }
     if (!front) {
       halo(c, sx, sy + h * 0.05, h * 0.29, '#ffe7886e')
-      c.globalAlpha = 1 - whale.visibility
+      c.globalAlpha = 1 - Math.max(whale.visibility, pilot.visibility)
       balloon(
         c,
         w * (0.192 + 0.03 * Math.sin(t * 0.073)),
@@ -182,6 +183,7 @@ export function makeSky(whale: CloudWhale) {
         c.restore()
       }
       c.globalAlpha = 1
+      pilot.draw(c, w, h, far, clouds)
     } else {
       for (const [x, y, r] of flecks) {
         const fx = (((x * 3 * w - d * 0.16 * unit) % w) + w) % w,

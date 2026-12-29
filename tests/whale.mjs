@@ -90,7 +90,7 @@ try {
   await check(true, false)
   await step(128)
   await check(false, false)
-  await step(606)
+  await step(926) // Wait for the plane and the next passing train.
   await check(true, false, 'whale-return')
   await lever.press('End')
   await step(245)

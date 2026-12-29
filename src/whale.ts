@@ -220,7 +220,7 @@ export class CloudWhale {
     if (t >= 16 || clearance === 0) {
       this.age = 0
       this.spray = Infinity
-      return
+      return true
     }
     this.spray += dt
     const nearby = this.visibility > 0.5 && t > 1.4 && t < 13.6
