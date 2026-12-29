@@ -102,6 +102,29 @@ export class RailwaySound {
     }
     this.puff(t, 1050, 0.12, 0.42)
   }
+  coo() {
+    const ctx = this.ctx
+    if (!ctx || !this.master || this.muted) return
+    // A low, rounded call, then a much smaller squeak on the baby's hop.
+    for (const [delay, pitch, length, level] of [
+      [0.16, 162, 0.56, 0.18],
+      [0.73, 327, 0.35, 0.095],
+    ]) {
+      const t = ctx.currentTime + delay
+      const voice = ctx.createOscillator()
+      const gain = ctx.createGain()
+      voice.type = 'triangle'
+      voice.frequency.setValueAtTime(pitch, t)
+      voice.frequency.exponentialRampToValueAtTime(pitch * 1.46, t + length * 0.41)
+      voice.frequency.exponentialRampToValueAtTime(pitch * 0.85, t + length)
+      gain.gain.setValueAtTime(0, t)
+      gain.gain.linearRampToValueAtTime(level, t + 0.08)
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + length)
+      voice.connect(gain).connect(this.master)
+      voice.start(t)
+      voice.stop(t + length)
+    }
+  }
   swoop() {
     if (!this.ctx || this.muted) return
     const t = this.ctx.currentTime

@@ -4,6 +4,7 @@ import { cameraGestures, framing } from './camera'
 import { train, trainLengthBehindCab } from './train'
 import { RailwaySound } from './sound'
 import { tunnel, tunnelAt } from './tunnel'
+import { DinosaurIsland } from './dinosaur'
 import { FoxPilot } from './pilot'
 import { CloudWhale } from './whale'
 import { Visitor, visitorTrack } from './visitor'
@@ -51,7 +52,9 @@ export function drive(
   const c = canvas.getContext('2d', { alpha: false })!
   const whale = new CloudWhale()
   const pilot = new FoxPilot()
-  const sky = makeSky(whale, pilot)
+  const island = new DinosaurIsland()
+  const sky = makeSky(whale, pilot, island)
+  const coo = () => state.sound.coo()
   const swoop = () => state.sound.swoop()
   const breathe = () => state.sound.spout()
   const visitor = new Visitor()
@@ -108,7 +111,7 @@ export function drive(
       dt,
       time,
       v,
-      openTrack && !whale.reserved && !pilot.reserved,
+      openTrack && !whale.reserved && !pilot.reserved && !island.reserved,
       horn,
       track,
       reply,
@@ -116,7 +119,8 @@ export function drive(
     if (departed) whale.afterMeeting()
     const newBlast = Boolean(state.burst)
     if (whale.update(dt, openTrack, clearance, close, newBlast, breathe)) pilot.afterWhale()
-    pilot.update(dt, v, trackSection, close, newBlast, swoop)
+    if (pilot.update(dt, v, trackSection, close, newBlast, swoop)) island.afterFlight()
+    island.update(dt, v, trackSection, close, newBlast, coo)
     state.burst = 0
     engineStart = x - trainLengthBehindCab * scale - 10
     const margin = Math.max(0, (48 - 226 * scale) / 2)
@@ -135,7 +139,12 @@ export function drive(
     tunnel(c, start, left, right, (h - rail) / scale, time, blast)
     c.save()
     // Let the exhaust trail back horizontally to keep visitors in sight.
-    const passing = Math.max(visitor.presence * track.visibility, whale.visibility, pilot.visibility)
+    const passing = Math.max(
+      visitor.presence * track.visibility,
+      whale.visibility,
+      pilot.visibility,
+      island.visibility,
+    )
     c.translate(0, -228)
     c.scale(1, 1 - 0.68 * passing)
     c.translate(0, 228)

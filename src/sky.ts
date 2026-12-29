@@ -1,4 +1,5 @@
 import type { framing } from './camera'
+import type { DinosaurIsland } from './dinosaur'
 import type { FoxPilot } from './pilot'
 import type { CloudWhale } from './whale'
 import { type Brush, gradient, halo, line, oval, path, random, tau } from './paint'
@@ -78,7 +79,7 @@ function balloon(c: Brush, x: number, y: number, s: number) {
   c.fillRect(-8, 31, 16, 4)
   c.restore()
 }
-export function makeSky(whale: CloudWhale, pilot: FoxPilot) {
+export function makeSky(whale: CloudWhale, pilot: FoxPilot, island: DinosaurIsland) {
   const banks = colors.map(([a, b, c], i) => bank(23 + i * 11, a, b, c))
   const grain = document.createElement('canvas')
   grain.width = grain.height = 160
@@ -146,6 +147,7 @@ export function makeSky(whale: CloudWhale, pilot: FoxPilot) {
     const levels = [0.39, 0.46, 0.52, 0.59, 0.68, 0.865, 0.935, 1.015]
     for (let i = front ? 5 : 0; i < (front ? 8 : 5); i++) {
       if (i === 3) whale.draw(c, w, h, far, clouds)
+      if (i === 4) island.draw(c, w, h, far, clouds)
       const scale = unit * (0.55 + i * 0.07),
         sw = 2048 * scale
       const offset =
@@ -158,7 +160,7 @@ export function makeSky(whale: CloudWhale, pilot: FoxPilot) {
     }
     if (!front) {
       halo(c, sx, sy + h * 0.05, h * 0.29, '#ffe7886e')
-      c.globalAlpha = 1 - Math.max(whale.visibility, pilot.visibility)
+      c.globalAlpha = 1 - Math.max(whale.visibility, pilot.visibility, island.visibility)
       balloon(
         c,
         w * (0.192 + 0.03 * Math.sin(t * 0.073)),

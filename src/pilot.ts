@@ -224,7 +224,7 @@ export class FoxPilot {
     if (t >= duration || clearance === 0) {
       this.age = 0
       this.salute = Infinity
-      return
+      return true
     }
     this.speed += (speed - this.speed) * (1 - Math.exp(-dt * 2))
     this.rotor += dt * (9 + 18 * this.speed)
