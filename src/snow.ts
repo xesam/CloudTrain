@@ -1,3 +1,4 @@
+import type { Roof } from './fleet'
 import type { framing } from './camera'
 import type { tunnelAt } from './tunnel'
 import { gradient, halo, line, oval, path, random, tau, type Brush } from './paint'
@@ -103,11 +104,6 @@ function penguin(c: Brush, t: number, jump: number) {
   c.restore()
 }
 
-const roofs = [
-  [8, -226, 145],
-  [322, -231, 74],
-  ...Array.from({ length: 5 }, (_, i) => [18 - 352 * (i + 1), -183, 291]),
-]
 const duration = 22
 export class SnowCountry {
   private age = 0
@@ -191,7 +187,7 @@ export class SnowCountry {
     c.restore()
   }
 
-  roofs(c: Brush, extent: number) {
+  roofs(c: Brush, extent: number, roofs: Roof[]) {
     if (!this.snow) return
     c.save()
     c.globalAlpha = this.snow

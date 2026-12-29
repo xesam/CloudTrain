@@ -1,3 +1,4 @@
+import { fleet, type Vehicle } from './fleet'
 import { type Brush, box, oval, gradient, line, path, halo, tau } from './paint'
 
 const black = '#271e30',
@@ -8,8 +9,8 @@ const black = '#271e30',
 function brass(c: Brush, y: number, h: number) {
   return gradient(c, 0, y, 0, h, '#eea054', '#fff0a1', '#e69337', '#934225')
 }
-function enamel(c: Brush, y: number, h: number) {
-  return gradient(c, 0, y, 0, h, '#ff9952', '#df452d', '#b02924', '#771f28')
+function enamel(c: Brush, y: number, h: number, vehicle: Vehicle) {
+  return gradient(c, 0, y, 0, h, ...vehicle.paint)
 }
 function iron(c: Brush, y: number, h: number) {
   return gradient(c, 0, y, 0, h, '#716070', '#364052', '#273145', '#17192b')
@@ -19,55 +20,66 @@ function stud(c: Brush, x: number, y: number, r = 2) {
   oval(c, x, y, r, r, sun)
 }
 // Wheel coordinates are relative to the rail. All axles roll the same distance.
-export function wheel(c: Brush, x: number, r: number, distance: number) {
+export function wheel(c: Brush, x: number, r: number, distance: number, vehicle = fleet[0]) {
+  const rim = vehicle.id === 'black' || vehicle.id === 'holiday' ? fleet[0] : vehicle
   c.save()
   c.translate(x, -r)
   c.scale(r / 42, r / 42)
   oval(c, 0, 0, 42, 42, iron(c, -42, 84), black, 2)
   oval(c, 0, 0, 38, 38, '#302233', '#ce9e74', 2)
-  oval(c, 0, 0, 33, 33, '#1d1b2b', enamel(c, -32, 64), 6)
+  oval(c, 0, 0, 33, 33, '#1d1b2b', enamel(c, -32, 64, rim), 6)
   c.save()
   c.rotate(distance / r)
   for (let i = 0; i < 12; i++) {
     c.rotate(tau / 12)
-    path(c, 'M-4 -5L-2.5 -27Q-2 -31 -6 -32H6Q2 -31 2.5 -27L4 -5Z', '#b53827')
-    line(c, -2, -10, -1.5, -29, '#f2773f', 1.4)
+    path(
+      c,
+      'M-4 -5L-2.5 -27Q-2 -31 -6 -32H6Q2 -31 2.5 -27L4 -5Z',
+      rim.id === 'red' ? '#b53827' : rim.paint[2],
+    )
+    line(c, -2, -10, -1.5, -29, rim.id === 'red' ? '#f2773f' : rim.paint[0], 1.4)
   }
-  path(c, 'M-27 16A31 31 0 0 0 27 16Q0 22 -27 16', '#753337', '#da663b', 1.8)
+  path(
+    c,
+    'M-27 16A31 31 0 0 0 27 16Q0 22 -27 16',
+    rim.id === 'red' ? '#753337' : rim.paint[3],
+    rim.id === 'red' ? '#da663b' : rim.paint[1],
+    1.8,
+  )
   c.restore()
   oval(c, 0, 0, 11, 11, brass(c, -11, 22), black, 2)
   oval(c, 0, 0, 6, 6, iron(c, -6, 12))
   stud(c, 0, 0, 2.3)
   c.restore()
 }
-function rods(c: Brush, d: number) {
-  const dx = 20 * Math.cos(d / 42),
-    dy = 20 * Math.sin(d / 42)
-  const y = -42 + dy,
-    pin = 158 + dx
+function rods(c: Brush, d: number, { drivers, radius: r }: Vehicle) {
+  const main = drivers[Math.floor(drivers.length / 2)]
+  const dx = ((r * 20) / 42) * Math.cos(d / r),
+    dy = ((r * 20) / 42) * Math.sin(d / r)
+  const y = -r + dy,
+    pin = main + dx
   // Fixed-length connecting rod meets a horizontally constrained piston.
-  const piston = pin + Math.sqrt(166 ** 2 - dy ** 2)
+  const piston = pin + Math.sqrt((324 - main) ** 2 - dy ** 2)
   c.lineCap = 'round'
-  line(c, piston, -42, 382, -42, black, 11)
-  line(c, piston, -43, 382, -43, '#e5b585', 6)
-  box(c, 352, -60, 47, 35, 7, iron(c, -60, 35), black, 3)
-  for (const x of [357, 387]) box(c, x, -59, 6, 32, 1, brass(c, -60, 35))
+  line(c, piston, -r, 382, -r, black, 11)
+  line(c, piston, -r - 1, 382, -r - 1, '#e5b585', 6)
+  box(c, 352, -r - 18, 47, 35, 7, iron(c, -r - 18, 35), black, 3)
+  for (const x of [357, 387]) box(c, x, -r - 17, 6, 32, 1, brass(c, -r - 18, 35))
   for (const [x1, y1, x2, y2] of [
-    [62 + dx, y, 254 + dx, y],
-    [pin, y, piston, -42],
+    [drivers[0] + dx, y, drivers[drivers.length - 1] + dx, y],
+    [pin, y, piston, -r],
   ]) {
     line(c, x1, y1, x2, y2, black, 14)
     line(c, x1, y1, x2, y2, '#a66854', 10)
     line(c, x1, y1 - 2, x2, y2 - 2, '#ffe6b5', 5)
-    for (const [x, cy] of [
-      [x1, y1],
-      [x2, y2],
-    ]) {
-      oval(c, x, cy, 10, 10, brass(c, cy - 9, 18), black, 2)
-      oval(c, x, cy, 5, 5, '#352839')
-      stud(c, x, cy, 2)
-    }
   }
+  function joint(x: number, cy: number) {
+    oval(c, x, cy, 10, 10, brass(c, cy - 9, 18), black, 2)
+    oval(c, x, cy, 5, 5, '#352839')
+    stud(c, x, cy, 2)
+  }
+  for (const x of drivers) joint(x + dx, y)
+  joint(piston, -r)
 }
 function bunny(c: Brush, x: number, y: number) {
   c.save()
@@ -96,11 +108,11 @@ function glow(c: Brush, x: number, y: number, w: number, h: number, light: numbe
   box(c, x, y, w, h, 7, gradient(c, 0, y, 0, h, '#ffc955', '#fffed7', '#ffb637'))
   c.restore()
 }
-function coach(c: Brush, d: number, first: boolean, light: number) {
+function coach(c: Brush, d: number, first: boolean, light: number, v: Vehicle) {
   box(c, -10, -50, 372, 14, 3, black)
   box(c, 12, -88, 304, 60, 5, iron(c, -88, 60), black, 3)
-  for (const x of [39, 93, 235, 289]) wheel(c, x, 24, d)
-  box(c, 3, -165, 322, 106, 9, enamel(c, -167, 112), shade, 3)
+  for (const x of [39, 93, 235, 289]) wheel(c, x, 24, d, v)
+  box(c, 3, -165, 322, 106, 9, enamel(c, -167, 112, v), shade, 3)
   box(c, 8, -160, 312, 71, 3, gradient(c, 0, -160, 0, 65, '#cb753a', '#ffe091', '#ed994a'))
   for (let i = 0; i < 7; i++) {
     const x = 19 + i * 42
@@ -115,6 +127,7 @@ function coach(c: Brush, d: number, first: boolean, light: number) {
   box(c, -3, -177, 336, 18, 8, iron(c, -177, 18), black, 3)
   box(c, 20, -183, 287, 9, 5, iron(c, -183, 9), black, 2)
   line(c, 3, -176, 325, -176, sun, 2)
+  if (v.id === 'holiday') garland(c, 6, -164, 315, d)
   for (const x of [4, 318]) box(c, x, -155, 5, 91, 2, '#813331')
   box(c, -2, -60, 333, 9, 2, brass(c, -60, 9), shade, 2)
 }
@@ -132,14 +145,14 @@ function bonnet(c: Brush, x: number, y: number, w: number) {
   )
   box(c, x - 4, -170, w + 8, 12, 5, brass(c, -170, 12), shade, 2)
 }
-function locomotive(c: Brush, d: number, light: boolean, windows: number) {
+function steamer(c: Brush, d: number, windows: number, v: Vehicle) {
   c.lineJoin = 'round'
   // Pilot, frame and cylinders
-  path(c, 'M396 -63L452 -10H387Z', enamel(c, -62, 50), black, 4)
+  path(c, 'M396 -63L452 -10H387Z', enamel(c, -62, 50, v), black, 4)
   for (let i = 0; i < 4; i++) line(c, 396 + i * 4, -43, 400 + i * 12, -14, shade, 4)
-  box(c, 386, -16, 70, 9, 3, enamel(c, -16, 9), black, 2)
+  box(c, 386, -16, 70, 9, 3, enamel(c, -16, 9, v), black, 2)
   box(c, -12, -93, 432, 54, 6, iron(c, -93, 54), black, 4)
-  for (const x of [328, 384]) wheel(c, x, 25, d)
+  for (const x of v.leading) wheel(c, x, 25, d, v)
   // Flared stack, bell, whistle and steam dome
   path(
     c,
@@ -156,7 +169,7 @@ function locomotive(c: Brush, d: number, light: boolean, windows: number) {
   bonnet(c, 268, -188, 32)
   box(c, 166, -209, 10, 50, 3, brass(c, -209, 50), shade, 2)
   box(c, 161, -210, 20, 7, 3, sun, shade, 2)
-  box(c, 99, -162, 299, 86, 27, enamel(c, -162, 86), shade, 4)
+  box(c, 99, -162, 299, 86, 27, enamel(c, -162, 86, v), shade, 4)
   box(c, 147, -153, 199, 6, 3, '#ffb86799')
   box(c, 343, -162, 61, 86, 20, iron(c, -162, 86), black, 3)
   for (const x of [178, 248, 316, 345, 384]) box(c, x, -162, 9, 86, 3, brass(c, -162, 86), shade, 1.6)
@@ -169,10 +182,25 @@ function locomotive(c: Brush, d: number, light: boolean, windows: number) {
   c.textAlign = 'center'
   c.fillStyle = cream
   c.font = 'bold 17px Georgia,serif'
-  c.fillText('001', 284, -117)
+  c.fillText(v.number, 284, -117)
   // Cab and warm window
-  box(c, 5, -206, 149, 132, 8, enamel(c, -206, 132), shade, 4)
-  box(c, 15, -198, 129, 112, 5, '#a42c26', '#f9af53', 2)
+  box(c, 5, -206, 149, 132, 8, enamel(c, -206, 132, v.id === 'holiday' ? fleet[1] : v), shade, 4)
+  box(
+    c,
+    15,
+    -198,
+    129,
+    112,
+    5,
+    v.id === 'holiday' ? '#086356' : v.id === 'red' ? '#a42c26' : v.paint[2],
+    '#f9af53',
+    2,
+  )
+  c.save()
+  if (v.id === 'green') {
+    c.translate(0, -57)
+    c.scale(1, 0.7)
+  }
   for (const x of [24, 89]) {
     box(c, x, -190, 46, 61, 11, gradient(c, 0, -190, 0, 61, '#512439', '#ff9847', '#ffe68f'), shade, 6)
     box(c, x, -190, 46, 61, 11, 'transparent', sun, 3)
@@ -186,20 +214,40 @@ function locomotive(c: Brush, d: number, light: boolean, windows: number) {
   stud(c, 122, -104)
   c.font = 'bold 20px "Songti SC",serif'
   c.fillStyle = cream
-  c.fillText('知 乐 号', 79, -97, 76)
+  c.fillText(v.name.split('').join(' '), 79, -97, 76)
+  c.restore()
   path(c, 'M-8 -204 Q-4 -226 15 -226H145Q164 -226 168 -204Z', iron(c, -226, 22), black, 3)
   box(c, -11, -209, 182, 10, 4, brass(c, -209, 10), shade, 2)
   line(c, 12, -226, 147, -226, '#ffd594', 2)
   // Buffer beam and wheels
-  box(c, -8, -83, 436, 17, 4, enamel(c, -83, 17), black, 3)
+  box(c, -8, -83, 436, 17, 4, enamel(c, -83, 17, v), black, 3)
   line(c, -4, -81, 424, -81, sun, 2)
   for (let x = 3; x < 427; x += 20) stud(c, x, -73)
-  for (const x of [62, 158, 254]) {
-    oval(c, x, -44, 46, 44, '#251e30')
-    wheel(c, x, 42, d)
+  if (v.id === 'holiday') {
+    garland(c, 1, -199, 151, d)
+    for (let i = 0; i < 21; i++) {
+      const a = (i * tau) / 21
+      oval(c, 284 + 28 * Math.cos(a), -123 + 28 * Math.sin(a), 6, 6, i % 2 ? '#1a735d' : '#0f513c')
+      if (i % 3 === 0) oval(c, 284 + 28 * Math.cos(a), -123 + 28 * Math.sin(a), 3, 3, i % 2 ? sun : '#ff4635')
+    }
+    path(c, 'M284 -95 l-14 -8 v16 l14 -8 l14 8 v-16Z', '#fe4643', shade, 1.5)
   }
-  rods(c, d)
-  // Lamp
+  if (v.id === 'black') {
+    box(c, 305, -206, 20, 44, 4, iron(c, -206, 44), black, 3)
+    box(c, 301, -208, 28, 7, 2, brass(c, -208, 7), shade, 2)
+    line(c, 172, -145, 330, -145, bronze, 4)
+  }
+  for (const x of v.drivers) {
+    const r = v.radius
+    oval(c, x, -r - 2, r + 4, r + 2, black)
+    if (v.id === 'green') oval(c, x, -r, r + 2, r + 2, '#fabb61')
+    wheel(c, x, r, d, v)
+  }
+  rods(c, d, v)
+}
+function lamp(c: Brush, light: boolean, x: number, y: number) {
+  c.save()
+  c.translate(x - 419, y + 130)
   box(c, 396, -149, 22, 39, 6, brass(c, -149, 39), black, 2)
   oval(c, 419, -130, 9, 17, light ? '#ffffdd' : '#af6940', bronze, 3)
   if (light) {
@@ -207,14 +255,215 @@ function locomotive(c: Brush, d: number, light: boolean, windows: number) {
     halo(c, 421, -130, 87, '#fff484f0')
     oval(c, 420, -130, 7, 14, '#fffeda')
   }
+  c.restore()
+}
+
+function garland(c: Brush, x: number, y: number, width: number, d: number) {
+  const n = Math.round(width / 14)
+  line(c, x, y, x + width, y, '#0c503e', 9)
+  for (let i = 0; i < n; i++) {
+    const cx = x + ((i + 0.5) * width) / n
+    const color = ['#ff4752', '#ffec74', '#76fff8', '#ffa557'][i % 4]
+    halo(c, cx, y, 10 + 4 * Math.sin(i + d / 46), color + 'e0')
+    oval(c, cx, y, 4, 5, color, shade, 1)
+    oval(c, cx - 1, y - 2, 1.4, 1.6, cream)
+  }
+}
+
+function glass(c: Brush, x: number, y: number, w: number, h: number, lit: number) {
+  box(c, x, y, w, h, 7, gradient(c, 0, y, 0, h, '#212542', '#476593', '#96dff0'), black, 4)
+  glow(c, x + 1, y + 1, w - 2, h - 2, lit)
+  path(c, 'M' + (x + 9) + ' ' + (y + 5) + ' h11 l-9 ' + (h - 12) + ' h-6 Z', '#fff9e286')
+}
+function lettering(c: Brush, v: Vehicle, x: number, y: number) {
+  box(c, x - 50, y - 15, 100, 30, 8, '#352638', sun, 2)
+  c.textAlign = 'center'
+  c.font = 'bold 20px "Songti SC",serif'
+  c.fillStyle = cream
+  c.fillText(v.name.split('').join(' '), x, y + 7, 78)
+}
+function chassis(c: Brush, v: Vehicle, d: number, engine: boolean) {
+  const w = engine ? 429 : 332
+  const r = engine ? v.radius : 23
+  box(c, -15, -53, w + 39, 12, 4, black)
+  box(c, 6, -78, w - 14, 51, 9, iron(c, -78, 51), black, 3)
+  for (const x of engine ? v.drivers : [36, 90, 242, 296]) {
+    wheel(c, x, r, d, v)
+    oval(c, x, -r, 0.44 * r, 0.44 * r, iron(c, -r * 1.44, r * 0.88), sun, 1.7)
+    c.save()
+    c.translate(x, -r)
+    c.rotate(d / r)
+    stud(c, 0, 0, 4)
+    stud(c, 0, r * 0.29)
+    c.restore()
+  }
+  box(c, 0, -88, w, 17, 3, enamel(c, -88, 17, v), black, 3)
+  line(c, 3, -82, w - 4, -82, sun, 3)
+  for (let x = 10; x < w - 4; x += 22) stud(c, x, -76)
+}
+
+function express(c: Brush, v: Vehicle, d: number, windows: number, engine: boolean, first = false) {
+  chassis(c, v, d, engine)
+  const shell = enamel(c, -181, 136, v)
+  if (engine) {
+    path(
+      c,
+      'M0 -49 V-170 Q0 -181 14 -181 H158 C273 -181 276 -127 384 -108 Q445 -97 449 -72 Q455 -46 403 -42 H0Z',
+      shell,
+      black,
+      4,
+    )
+    path(
+      c,
+      'M209 -170 Q250 -162 313 -129 L339 -117 H249 Q226 -118 209 -170Z',
+      gradient(c, 0, -170, 0, 54, '#6cbacf', '#292545'),
+      black,
+      3,
+    )
+    path(c, 'M224 -160 L253 -151 L269 -133 L240 -140Z', '#cbfcff99')
+    path(c, 'M0 -93 H203 Q282 -93 362 -106 Q307 -70 229 -70 H0Z', '#2369b8')
+    path(c, 'M0 -70 H251 Q313 -70 397 -107 Q297 -50 219 -58 H0Z', '#58cce1')
+    lettering(c, v, 196, -94)
+    path(c, 'M332 -58Q415 -70 439 -88L445 -79Q407 -60 332 -58', '#e56f42')
+  } else {
+    box(c, 0, -181, 332, 135, 13, shell, black, 4)
+    box(c, 0, -93, 332, 23, 0, '#2369b8')
+    box(c, 0, -70, 332, 12, 0, '#58cce1')
+  }
+  box(c, 2, -161, engine ? 183 : 328, 55, 9, '#242c4b')
+  for (let i = 0; i < (engine ? 4 : 7); i++) {
+    const x = 9 + i * 45
+    glass(c, x, -154, 35, 41, windows)
+    if (first && i === 4) bunny(c, x + 18, -122)
+  }
+}
+
+function freight(c: Brush, v: Vehicle, windows: number) {
+  box(c, 6, -178, 255, 92, 9, enamel(c, -178, 92, v), black, 4)
+  box(c, 12, -173, 228, 7, 3, '#8be4fb')
+  for (let x = 22; x < 235; x += 56) {
+    box(c, x, -157, 45, 48, 4, '#163864', black, 2)
+    for (let y = -151; y < -111; y += 8) line(c, x + 4, y, x + 41, y, '#5791c4', 3)
+  }
+  path(c, 'M245 -88V-217H386L404 -151H423V-88Z', enamel(c, -217, 130, v), black, 4)
+  box(c, 244, -224, 154, 14, 6, iron(c, -224, 14), black, 3)
+  glass(c, 261, -201, 52, 50, windows)
+  glass(c, 327, -201, 49, 50, windows)
+  path(c, 'M6 -105H231L274 -130H418V-110H280L235 -93H6Z', '#ffb944', shade, 2)
+  lettering(c, v, 324, -118)
+  for (let i = 0; i < 3; i++) path(c, 'M' + (383 + i * 17) + ' -70h9l-20 20h-9Z', '#ffcc63')
+}
+
+function crane(c: Brush, v: Vehicle, d: number, windows: number, blast: number) {
+  box(c, 7, -99, 247, 17, 6, iron(c, -99, 17), black, 3)
+  box(c, 8, -200, 127, 101, 10, enamel(c, -200, 101, v), black, 4)
+  box(c, 3, -209, 136, 13, 4, iron(c, -209, 13), black, 3)
+  glass(c, 20, -190, 46, 47, windows)
+  glass(c, 77, -190, 43, 47, windows)
+  lettering(c, v, 71, -121)
+  line(c, 144, -108, 200, -212, black, 10)
+  line(c, 200, -212, 395, -216, black, 4)
+  line(c, 200, -212, 240, -150, shade, 7)
+  oval(c, 200, -212, 9, 9, sun, black, 3)
+  c.save()
+  c.translate(165, -121)
+  c.rotate(-0.396)
+  box(c, 0, -19, 266, 38, 8, black, black, 3)
+  for (let i = 0; i < 8; i++) {
+    const x = i * 30 + 8
+    line(c, x, -15, x + 15, 15, '#ffac32', 7)
+    line(c, x + 15, 15, x + 30, -15, '#ffca47', 7)
+  }
+  for (const y of [-16, 16]) line(c, 3, y, 259, y, sun, 6)
+  for (const x of [0, 257]) {
+    oval(c, x, 0, 19, 19, brass(c, -18, 36), black, 4)
+    oval(c, x, 0, 10, 10, black)
+    stud(c, x, 0, 4)
+  }
+  c.restore()
+  // A sliding cable lifts the hook when the whistle sounds.
+  c.save()
+  c.translate(402, -207)
+  c.rotate(0.08 * Math.sin(d / 74))
+  const lift = 59 - 31 * blast
+  for (const x of [-7, 7]) line(c, x, 0, x, lift, black, 3)
+  c.translate(0, lift)
+  path(c, 'M-5 5H5V13Q23 24 7 35Q-10 44 -16 22Q-3 34 3 26Q7 21 -5 16Z', iron(c, 0, 35), black, 3)
+  box(c, -16, -6, 32, 20, 5, '#ffc139', black, 3)
+  for (const x of [-11, 0, 11]) line(c, x - 3, 10, x + 3, -3, black, 5)
+  c.restore()
+  for (let x = 12; x < 408; x += 34) path(c, 'M' + x + ' -86 h15 l-12 13 h-15 Z', black)
+}
+
+function loadCar(c: Brush, v: Vehicle, d: number, first: boolean, lit: number) {
+  chassis(c, v, d, false)
+  if (v.type === 'freight') {
+    box(c, 9, -179, 310, 92, 5, enamel(c, -179, 92, v), black, 4)
+    for (let x = 22; x < 311; x += 17) {
+      line(c, x, -170, x, -97, '#173a77', 6)
+      line(c, x + 3, -170, x + 3, -97, '#71b8dc', 3)
+    }
+    for (const y of [-176, -93]) line(c, 11, y, 316, y, sun, 4)
+    if (first) {
+      glass(c, 188, -159, 56, 47, lit)
+      bunny(c, 216, -124)
+    }
+  } else {
+    for (let i = 0; i < 3; i++) {
+      const y = -163 + 25 * i
+      box(c, 22, y, 289, 25, 10, gradient(c, 0, y, 0, 25, '#ffdf84', '#c26532', '#824032'), shade, 3)
+      oval(c, 301, y + 12, 12, 12, '#fbcd7f', shade, 2)
+      oval(c, 301, y + 12, 6, 6, '#e59a56', bronze, 2)
+    }
+    for (const x of [48, 136, 245]) box(c, x, -164, 9, 75, 3, iron(c, -164, 75), black, 2)
+  }
+}
+
+export function locomotive(c: Brush, v: Vehicle, d: number, light: boolean, windows: number, blast: number) {
+  c.save()
+  c.lineJoin = 'round'
+  if (v.type === 'steam') {
+    steamer(c, d, windows, v)
+    lamp(c, light, 419, -130)
+  } else {
+    if (v.type === 'express') express(c, v, d, windows, true)
+    else {
+      chassis(c, v, d, true)
+      if (v.type === 'freight') freight(c, v, windows)
+      else crane(c, v, d, windows, blast)
+    }
+    const y = v.lampHeight
+    lamp(c, light, 428, y)
+    if (blast > 0) {
+      c.globalAlpha = blast
+      for (let i = 0; i < 3; i++) {
+        c.beginPath()
+        c.arc(423, y, 33 + 14 * i, -0.77, 0.77)
+        c.strokeStyle = '#ffed92'
+        c.lineWidth = 5
+        c.stroke()
+      }
+    }
+  }
+  c.restore()
 }
 export const trainLengthBehindCab = 5 * 352
-export function train(c: Brush, distance: number, light: boolean, extent: number, windows: number) {
+export function train(
+  c: Brush,
+  distance: number,
+  light: boolean,
+  extent: number,
+  windows: number,
+  v: Vehicle,
+  blast: number,
+) {
   for (let x = -352; x >= -trainLengthBehindCab && x > -extent - 352; x -= 352) {
     c.save()
     c.translate(x, 0)
-    coach(c, distance, x === -352, windows)
+    if (v.type === 'steam') coach(c, distance, x === -352, windows, v)
+    else if (v.type === 'express') express(c, v, distance, windows, false, x === -352)
+    else loadCar(c, v, distance, x === -352, windows)
     c.restore()
   }
-  locomotive(c, distance, light, windows)
+  locomotive(c, v, distance, light, windows, blast)
 }

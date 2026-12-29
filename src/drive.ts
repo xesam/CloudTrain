@@ -1,3 +1,4 @@
+import { fleet } from './fleet'
 import { Daylight } from './day'
 import { halo, oval, random, type Brush } from './paint'
 import { bridge, makeSky } from './sky'
@@ -13,7 +14,16 @@ import { CloudWhale } from './whale'
 import { Visitor, visitorTrack } from './visitor'
 
 export function controls() {
-  return { view: 1, speed: 0.45, horn: false, burst: 0, light: true, sound: new RailwaySound() }
+  return {
+    vehicle: fleet[0],
+    garage: false,
+    view: 1,
+    speed: 0.45,
+    horn: false,
+    burst: 0,
+    light: true,
+    sound: new RailwaySound(),
+  }
 }
 export type Controls = ReturnType<typeof controls>
 
@@ -99,8 +109,10 @@ export function drive(
     if (!w || !h) return
     const dt = Math.min(0.05, (now - previous) / 1000)
     previous = now
+    if (state.garage) return
+    const vehicle = state.vehicle
     time += dt
-    v += Math.sign(state.speed - v) * Math.min(Math.abs(state.speed - v), dt * 0.72)
+    v += Math.sign(state.speed - v) * Math.min(Math.abs(state.speed - v), dt * vehicle.acceleration)
     distance += v * 390 * dt
     const trackSection = tunnelAt(distance)
     const { start, inside, openTrack, clearance } = trackSection
@@ -171,14 +183,22 @@ export function drive(
     c.scale(1, 1 - 0.68 * passing)
     c.translate(0, 228)
     c.globalAlpha = (1 - inside * 0.6) * (1 - 0.86 * passing)
-    steam(c, time, v, clouds)
+    if (vehicle.type === 'steam') steam(c, time, v, clouds)
     c.restore()
     c.save()
-    whistleSteam(c, blast, time)
+    if (vehicle.type === 'steam') whistleSteam(c, blast, time)
     c.restore()
-    train(c, distance, state.light, -left, Math.max(weather.rain, winter.snow, daylight.night))
-    winter.roofs(c, -left)
-    splashes(c, distance, time, v, weather.rain)
+    train(
+      c,
+      distance,
+      state.light,
+      -left,
+      Math.max(weather.rain, winter.snow, daylight.night),
+      vehicle,
+      blast,
+    )
+    winter.roofs(c, -left, vehicle.roofs)
+    splashes(c, distance, time, v, weather.rain, vehicle)
     if (inside > 0) {
       c.save()
       c.globalAlpha = inside * (1 - clouds * 0.8)
@@ -187,7 +207,7 @@ export function drive(
       c.globalAlpha = inside
       c.globalCompositeOperation = 'screen'
       for (let i = 1; i <= 5; i++) halo(c, 164 - 352 * i, -120, 182, '#ff952b70')
-      if (state.light) halo(c, 440, -130, 188, '#ffda5db5')
+      if (state.light) halo(c, 440, vehicle.lampHeight, 188, '#ffda5db5')
       halo(c, 80, -165, 88, '#ffa34d81')
       c.restore()
     }

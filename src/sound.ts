@@ -1,7 +1,9 @@
+import { fleet, type Vehicle } from './fleet'
 // A soft steam whistle and wheel sounds, synthesized locally on first touch.
 export class RailwaySound {
   private ctx?: AudioContext
   private master?: GainNode
+  private tones: OscillatorNode[] = []
   private pipe?: GainNode
   private noise?: AudioBuffer
   private echo?: GainNode
@@ -38,16 +40,12 @@ export class RailwaySound {
         reflection.gain.value = level
         wall.connect(delay).connect(reflection).connect(master)
       }
-      for (const [pitch, volume] of [
-        [372, 0.19],
-        [468, 0.085],
-        [557, 0.07],
-        [747, 0.017],
-      ]) {
+      for (const [i, volume] of [0.19, 0.085, 0.07, 0.017].entries()) {
         const osc = ctx.createOscillator(),
           amp = ctx.createGain()
         amp.gain.value = volume
-        osc.frequency.value = pitch
+        osc.frequency.value = fleet[0].pitches[i]
+        this.tones.push(osc)
         osc.connect(amp).connect(pipe)
         osc.start()
       }
@@ -95,13 +93,26 @@ export class RailwaySound {
     this.muted = off
     if (this.ctx) this.master?.gain.setTargetAtTime(off ? 0 : 0.38, this.ctx.currentTime, 0.025)
   }
-  whistle(on: boolean) {
+  private tune(vehicle: Vehicle) {
+    this.tones.forEach((tone, i) => (tone.frequency.value = vehicle.pitches[i]))
+  }
+  preview(vehicle: Vehicle) {
+    if (!this.ctx || !this.pipe || this.muted) return
+    this.tune(vehicle)
+    const t = this.ctx.currentTime
+    const g = this.pipe.gain
+    g.cancelScheduledValues(t)
+    g.setTargetAtTime(0.74, t, 0.045)
+    g.setTargetAtTime(0, t + 0.23, 0.07)
+  }
+  whistle(on: boolean, vehicle = fleet[0]) {
     if (!this.ctx || !this.pipe || this.held === on) return
     this.held = on
     const t = this.ctx.currentTime,
       g = this.pipe.gain
     g.cancelScheduledValues(t)
     if (on) {
+      this.tune(vehicle)
       g.setTargetAtTime(1, t, 0.045)
       this.puff(t, 1400, 0.25, 0.24)
     } else {

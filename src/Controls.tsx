@@ -66,7 +66,7 @@ export function Whistle({ state }: { state: Controls }) {
     move(n)
     state.horn = n > 0
     if (n) state.burst = 1
-    state.sound.whistle(n > 0)
+    state.sound.whistle(n > 0, state.vehicle)
   }
   useEffect(() => {
     const stop = () => {

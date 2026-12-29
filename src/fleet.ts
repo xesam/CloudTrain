@@ -1,0 +1,132 @@
+// Sizes use the same rail coordinates as train.ts. Keep the scenery in sync with each vehicle.
+export type Roof = [x: number, y: number, width: number]
+type Engine = {
+  name: string
+  number: string
+  type: 'steam' | 'freight' | 'express' | 'crane'
+  paint: string[]
+  radius: number
+  drivers: number[]
+  leading: number[]
+  roofs: Roof[]
+  coachRoof: Roof
+  acceleration: number
+  pitches: number[]
+}
+
+const steamRoof: Roof[] = [
+  [8, -226, 145],
+  [322, -231, 74],
+]
+const coachRoof: Roof = [20, -183, 287]
+const engines: Record<string, Engine> = {
+  red: {
+    name: '知乐号',
+    number: '001',
+    type: 'steam',
+    paint: ['#ff9952', '#df452d', '#b02924', '#771f28'],
+    radius: 42,
+    drivers: [62, 158, 254],
+    leading: [328, 384],
+    roofs: steamRoof,
+    coachRoof,
+    acceleration: 0.72,
+    pitches: [372, 468, 557, 747],
+  },
+  green: {
+    name: '大轮号',
+    number: '002',
+    type: 'steam',
+    paint: ['#bcec86', '#35ad72', '#08745c', '#104249'],
+    radius: 59,
+    drivers: [89, 222],
+    leading: [328, 384],
+    roofs: steamRoof,
+    coachRoof,
+    acceleration: 0.55,
+    pitches: [294, 440, 590, 879],
+  },
+  blue: {
+    name: '大力号',
+    number: '003',
+    type: 'freight',
+    paint: ['#a8effa', '#418fda', '#2156a8', '#182f67'],
+    radius: 32,
+    drivers: [43, 112, 181, 259, 328, 397],
+    leading: [],
+    roofs: [
+      [12, -178, 223],
+      [255, -224, 138],
+    ],
+    coachRoof: [12, -179, 302],
+    acceleration: 0.49,
+    pitches: [202, 256, 303, 405],
+  },
+  white: {
+    name: '飞云号',
+    number: '004',
+    type: 'express',
+    paint: ['#ffffff', '#fffaf1', '#e0ecfa', '#8499c1'],
+    radius: 24,
+    drivers: [48, 106, 286, 344],
+    leading: [],
+    roofs: [[4, -181, 154]],
+    coachRoof: [10, -181, 310],
+    acceleration: 1.2,
+    pitches: [495, 665, 990, 1320],
+  },
+  yellow: {
+    name: '小吊车',
+    number: '005',
+    type: 'crane',
+    paint: ['#fff383', '#ffc032', '#f48427', '#a74227'],
+    radius: 34,
+    drivers: [54, 130, 287, 363],
+    leading: [],
+    roofs: [[6, -209, 129]],
+    coachRoof: [26, -163, 274],
+    acceleration: 0.6,
+    pitches: [415, 519, 832, 1038],
+  },
+  black: {
+    name: '黑山号',
+    number: '006',
+    type: 'steam',
+    paint: ['#908393', '#464555', '#29293a', '#151327'],
+    radius: 38,
+    drivers: [43, 124, 205, 286],
+    leading: [368],
+    roofs: steamRoof,
+    coachRoof,
+    acceleration: 0.4,
+    pitches: [164, 245, 330, 491],
+  },
+  holiday: {
+    name: '圣诞号',
+    number: '007',
+    type: 'steam',
+    paint: ['#ff9173', '#e83b48', '#b2173a', '#741a39'],
+    radius: 46,
+    drivers: [55, 157, 259],
+    leading: [338, 393],
+    roofs: steamRoof,
+    coachRoof,
+    acceleration: 0.85,
+    pitches: [523, 784, 1046, 1569],
+  },
+}
+export const fleet = Object.entries(engines).map(([id, vehicle]) => ({
+  ...vehicle,
+  id,
+  lampHeight: vehicle.type === 'express' || vehicle.type === 'crane' ? -82 : -130,
+  axles: [...vehicle.drivers, ...vehicle.leading],
+  roofs: [
+    ...vehicle.roofs,
+    ...Array.from({ length: 5 }, (_, i): Roof => [
+      vehicle.coachRoof[0] - 352 * (i + 1),
+      vehicle.coachRoof[1],
+      vehicle.coachRoof[2],
+    ]),
+  ],
+}))
+export type Vehicle = (typeof fleet)[number]

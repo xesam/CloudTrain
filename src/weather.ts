@@ -1,3 +1,4 @@
+import type { Vehicle } from './fleet'
 import { gradient, halo, oval, path, random, type Brush } from './paint'
 import type { framing } from './camera'
 import type { tunnelAt } from './tunnel'
@@ -133,20 +134,21 @@ export function rainCurtain(
   c.restore()
 }
 
-export function splashes(c: Brush, d: number, t: number, v: number, rain: number) {
+export function splashes(c: Brush, d: number, t: number, v: number, rain: number, vehicle: Vehicle) {
   if (!rain) return
   c.save()
   for (let i = 0; i < 18; i++) {
     const [a, b, k] = drops[i]
     const u = (b + t * (2.7 + k)) % 1
-    const x = i < 6 ? 12 + a * 132 : -328 + a * 273 - 352 * Math.floor((i - 6) / 6)
-    const y = i < 6 ? -227 : -184
+    const [left, roof, width] = vehicle.roofs[Math.floor(i / 6)]
+    const x = left + a * width
+    const y = roof - 1
     c.globalAlpha = rain * (1 - u)
     oval(c, x, y, 3 + 8 * u, 1.7, '#bbe8ff')
     for (const side of [-1, 1])
       oval(c, x + side * 9 * u, y - (6 + 12 * k) * 4 * u * (1 - u), 1.8, 2.1, '#edffff')
   }
-  for (const axle of [62, 158, 254, 328, 384]) {
+  for (const axle of vehicle.axles) {
     for (let i = 0; i < 15; i++) {
       const [a, b, k] = drops[i]
       const u = (a + d / 80 + axle * 0.019) % 1

@@ -1,0 +1,254 @@
+.garage-key {
+  position: absolute;
+  left: calc(var(--pad) + 16.8 * var(--u));
+  top: var(--pad);
+  width: clamp(46px, calc(var(--u) * 5.2), 80px);
+  aspect-ratio: 1;
+  padding: 0.45em;
+  border: 2px solid #fff4c2;
+  background: linear-gradient(#fffce0, #ffe5a6);
+  border-radius: 50%;
+  box-shadow:
+    0 3px #d68a4c,
+    0 5px #75373788,
+    0 7px 12px #49233732;
+}
+.game[data-view='2'] .garage-key {
+  left: var(--pad);
+}
+.garage-key:active {
+  transform: translateY(3px);
+}
+.garage {
+  --g: min(0.94vw, 1.2vh, 14px);
+  width: calc(100 * var(--g));
+  margin: auto;
+  max-width: none;
+  max-height: none;
+  font-size: var(--g);
+  overflow: visible;
+  padding: 0.8em;
+  background: linear-gradient(90deg, #763332, #9b5141 40%, #7b3835);
+  color: #fff2c0;
+  border: 0.4em solid #4d2633;
+  border-radius: 3.5em;
+  box-shadow:
+    inset 0 0 0 0.36em #ffc26d,
+    inset 0 0 0 0.6em #c77642,
+    0 0.65em #512436,
+    0 1.7em 5em #36132a88;
+  font-family: 'Songti SC', 'STSong', serif;
+  touch-action: none;
+}
+.garage::backdrop {
+  background: #27132ebe;
+  backdrop-filter: blur(7px);
+}
+.garage header,
+.garage footer,
+.engine-name,
+.garage button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.garage h2 {
+  font-size: 3.65em;
+  font-weight: bold;
+  line-height: 2.25;
+  letter-spacing: 0.12em;
+  text-shadow: 0 0.09em #612736;
+}
+.garage h2::before,
+.garage h2::after {
+  content: '✦';
+  display: inline-block;
+  color: #ffcd6e;
+  font-size: 0.72em;
+  margin: 0 0.85em;
+}
+.garage button {
+  color: #662d30;
+  background: linear-gradient(#fffad4, #ffc470);
+  border: 0.24em solid #5c2631;
+  box-shadow:
+    inset 0 0 0 0.18em #fff1b0,
+    0 0.35em #542736;
+}
+.garage button:active {
+  transform: translateY(0.26em);
+  box-shadow: inset 0 0 0.4em #d6843e;
+}
+.garage button svg {
+  width: 55%;
+  height: 55%;
+  stroke-width: 3;
+}
+.garage .garage-close,
+.garage .try-whistle {
+  border-radius: 50%;
+  width: max(6.3em, 44px);
+  aspect-ratio: 1;
+}
+.garage .garage-close {
+  position: absolute;
+  right: 2em;
+  top: 1.35em;
+}
+.roundhouse {
+  position: relative;
+  aspect-ratio: 2.5;
+  overflow: hidden;
+  border-radius: 1.4em;
+  outline: 0.3em solid #572437;
+}
+.roundhouse canvas {
+  position: absolute;
+  inset: 0;
+}
+.engine-name {
+  font-size: 3em;
+  line-height: 2.25;
+  letter-spacing: 0.11em;
+  font-weight: bold;
+  text-shadow: 0 0.08em #4e2834;
+}
+.engine-name span {
+  font:
+    bold 0.7em Georgia,
+    serif;
+  letter-spacing: 0.07em;
+  color: #ffdb85;
+  margin-right: 0.6em;
+}
+.engine-name::before,
+.engine-name::after {
+  content: '';
+  height: 0.09em;
+  width: 2.9em;
+  margin: 0 0.65em;
+  background: linear-gradient(90deg, transparent, #ffd377);
+}
+.engine-name::after {
+  transform: rotate(180deg);
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1.04em;
+  padding: 0.1em 1.1em 0;
+}
+.garage .choices button {
+  position: relative;
+  border-radius: 1.75em;
+  background: linear-gradient(#ffe9af, #f1b97d);
+  padding: 0.34em;
+  height: 9.2em;
+}
+.choices button canvas {
+  height: auto;
+  width: 100%;
+}
+.garage .choices button[aria-pressed='true'] {
+  background: linear-gradient(#fffef0, #fff0a2);
+  border-color: #fff7ca;
+  box-shadow:
+    0 0 0 0.36em #ffbb2f,
+    0 0.4em #733224,
+    0 0 1.4em #ffc347;
+}
+.garage .choices button svg {
+  position: absolute;
+  width: 2.84em;
+  height: 2.84em;
+  right: -0.63em;
+  top: -0.72em;
+  border: 0.2em solid #fff3bc;
+  border-radius: 100%;
+  background: #278655;
+  color: white;
+  padding: 0.28em;
+}
+.garage footer {
+  gap: 2.6em;
+  padding: 2.2em 0 1.3em;
+}
+.garage .try-whistle {
+  width: 7.7em;
+  color: #fff1bf;
+  background: linear-gradient(#ff8745, #c32925);
+  box-shadow:
+    inset 0 0 0 0.3em #ffc95f,
+    0 0.35em #542736;
+}
+.try-whistle svg {
+  transform: rotate(-15deg);
+}
+.garage .depart {
+  font-size: 3.25em;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  width: 7.3em;
+  height: 2.36em;
+  padding-left: 0.52em;
+  border-radius: 1.25em;
+  border-width: 0.08em;
+  box-shadow:
+    inset 0 0 0 0.09em #ffef97,
+    0 0.16em #532539;
+  color: white;
+  text-shadow: 0 0.07em #155f4d;
+  background: linear-gradient(#72d878, #229262 55%, #127357);
+}
+.garage .depart svg {
+  width: 1.05em;
+  height: 1.05em;
+  margin-left: 0.35em;
+}
+@media (max-aspect-ratio: 1/1) {
+  .garage {
+    --g: min(0.96vw, 0.85vh);
+  }
+  .garage h2 {
+    font-size: 5.8em;
+    line-height: 2.55;
+  }
+  .garage .garage-close {
+    width: max(11.5em, 40px);
+    top: 1.8em;
+  }
+  .engine-name {
+    font-size: 4.8em;
+  }
+  .choices {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2em;
+    padding: 0 2.4em;
+  }
+  .garage .choices button {
+    height: 15em;
+  }
+  .garage .choices button svg {
+    width: 5em;
+    height: 5em;
+  }
+  .garage footer {
+    padding: 4em 0 3em;
+    gap: 4em;
+  }
+  .garage .try-whistle {
+    width: 14em;
+  }
+  .garage .depart {
+    font-size: 6em;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .garage .garage-close {
+    width: max(7em, 32px);
+    top: 1em;
+  }
+  .garage .try-whistle {
+    width: max(7em, 36px);
+  }
+}

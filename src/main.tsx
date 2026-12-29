@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Garage, GarageButton } from './Garage'
 import { drive, controls } from './drive'
 import { Views, Switches, Whistle, Throttle } from './Controls'
 import { ReviewFloatingWindow } from './kit/harness/floating-window'
@@ -10,6 +11,8 @@ function Game() {
   const [state] = useState(controls),
     canvas = useRef<HTMLCanvasElement>(null)
   const [view, select] = useState(state.view)
+  const [garage, show] = useState(false)
+  const [vehicle, setVehicle] = useState(state.vehicle)
   useEffect(() => {
     state.view = view
   }, [view, state])
@@ -22,7 +25,7 @@ function Game() {
       onPointerUpCapture={() => state.sound.enable()}
       onPointerDownCapture={() => state.sound.enable()}
     >
-      <canvas ref={canvas} aria-label="知乐号穿行在落日云海间" />
+      <canvas ref={canvas} aria-label={vehicle.name + '穿行在落日云海间'} />
       <h1>
         云间列车
         <svg viewBox="0 0 194 18" aria-hidden="true">
@@ -32,6 +35,26 @@ function Game() {
           />
         </svg>
       </h1>
+      <GarageButton
+        open={() => {
+          if (state.horn) return
+          state.garage = true
+          state.sound.setRain(0)
+          state.sound.setTunnel(0)
+          show(true)
+        }}
+      />
+      {garage && (
+        <Garage
+          state={state}
+          leave={(next) => {
+            state.vehicle = next
+            setVehicle(next)
+            state.garage = false
+            show(false)
+          }}
+        />
+      )}
       <Switches state={state} />
       <Whistle state={state} />
       <Views view={view} select={select} />
