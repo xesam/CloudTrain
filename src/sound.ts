@@ -5,6 +5,8 @@ export class RailwaySound {
   private pipe?: GainNode
   private noise?: AudioBuffer
   private echo?: GainNode
+  private rain?: GainNode
+  private rainLevel = 0
   private inside = 0
   private lastBeat = 0
   private held = false
@@ -54,6 +56,35 @@ export class RailwaySound {
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
     }
     if (this.ctx.state !== 'running') void this.ctx.resume()
+  }
+  setRain(level: number) {
+    const ctx = this.ctx
+    if (!ctx || !this.master || level === this.rainLevel) return
+    if (!this.rain) {
+      // A bed of filtered rain with scattered soft impacts on the metal roof.
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate)
+      const data = buffer.getChannelData(0)
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() - 0.5) * 0.26
+      for (let i = 0; i < 104; i++) {
+        const start = Math.floor(Math.random() * data.length)
+        const hz = 550 + Math.random() * 1900
+        for (let j = 0; j < ctx.sampleRate * 0.045; j++) {
+          const t = j / ctx.sampleRate
+          data[(start + j) % data.length] += 0.32 * Math.sin(t * hz * 2 * Math.PI) * Math.exp(-t * 130)
+        }
+      }
+      const src = ctx.createBufferSource()
+      src.buffer = buffer
+      src.loop = true
+      const filter = ctx.createBiquadFilter()
+      filter.frequency.value = 3300
+      this.rain = ctx.createGain()
+      this.rain.gain.value = 0
+      src.connect(filter).connect(this.rain).connect(this.master)
+      src.start()
+    }
+    this.rainLevel = level
+    this.rain.gain.setTargetAtTime(level * 0.44, ctx.currentTime, 0.065)
   }
   setTunnel(inside: number) {
     if (this.inside === inside) return

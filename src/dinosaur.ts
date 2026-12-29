@@ -326,7 +326,7 @@ export class DinosaurIsland {
       this.age = 0
       this.visibility = 0
       this.call = Infinity
-      return
+      return true
     }
     this.visibility = clearance * (1 - smooth(close * 3)) * smooth(t / 1.35) * smooth((duration - t) / 1.5)
     this.speed = speed

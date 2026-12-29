@@ -4,6 +4,7 @@ import { cameraGestures, framing } from './camera'
 import { train, trainLengthBehindCab } from './train'
 import { RailwaySound } from './sound'
 import { tunnel, tunnelAt } from './tunnel'
+import { rainCurtain, splashes, Weather } from './weather'
 import { DinosaurIsland } from './dinosaur'
 import { FoxPilot } from './pilot'
 import { CloudWhale } from './whale'
@@ -53,7 +54,8 @@ export function drive(
   const whale = new CloudWhale()
   const pilot = new FoxPilot()
   const island = new DinosaurIsland()
-  const sky = makeSky(whale, pilot, island)
+  const weather = new Weather()
+  const sky = makeSky(whale, pilot, island, weather)
   const coo = () => state.sound.coo()
   const swoop = () => state.sound.swoop()
   const breathe = () => state.sound.spout()
@@ -111,7 +113,7 @@ export function drive(
       dt,
       time,
       v,
-      openTrack && !whale.reserved && !pilot.reserved && !island.reserved,
+      openTrack && !whale.reserved && !pilot.reserved && !island.reserved && !weather.reserved,
       horn,
       track,
       reply,
@@ -120,7 +122,9 @@ export function drive(
     const newBlast = Boolean(state.burst)
     if (whale.update(dt, openTrack, clearance, close, newBlast, breathe)) pilot.afterWhale()
     if (pilot.update(dt, v, trackSection, close, newBlast, swoop)) island.afterFlight()
-    island.update(dt, v, trackSection, close, newBlast, coo)
+    if (island.update(dt, v, trackSection, close, newBlast, coo)) weather.afterIsland()
+    weather.update(dt, v, distance, trackSection)
+    state.sound.setRain(weather.rain)
     state.burst = 0
     engineStart = x - trainLengthBehindCab * scale - 10
     const margin = Math.max(0, (48 - 226 * scale) / 2)
@@ -131,6 +135,8 @@ export function drive(
       right = (w - x) / scale
     c.setTransform(dpr, 0, 0, dpr, 0, 0)
     sky(c, w, h, time, distance, view, false)
+    weather.backdrop(c, w, h, distance, view)
+    rainCurtain(c, w, h, time, distance, v, weather.rain, false)
     visitor.draw(c, track, distance, time)
     c.save()
     c.translate(x, rail)
@@ -144,6 +150,7 @@ export function drive(
       whale.visibility,
       pilot.visibility,
       island.visibility,
+      weather.rainbow * 0.85,
     )
     c.translate(0, -228)
     c.scale(1, 1 - 0.68 * passing)
@@ -154,7 +161,8 @@ export function drive(
     c.save()
     whistleSteam(c, blast, time)
     c.restore()
-    train(c, distance, state.light, -left)
+    train(c, distance, state.light, -left, weather.rain)
+    splashes(c, distance, time, v, weather.rain)
     if (inside > 0) {
       c.save()
       c.globalAlpha = inside * (1 - clouds * 0.8)
@@ -180,6 +188,7 @@ export function drive(
       )
     c.restore()
     sky(c, w, h, time, distance, view, true)
+    rainCurtain(c, w, h, time, distance, v, weather.rain, true)
   }
   frame = requestAnimationFrame(draw)
   return () => {

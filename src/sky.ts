@@ -1,3 +1,4 @@
+import type { Weather } from './weather'
 import type { framing } from './camera'
 import type { DinosaurIsland } from './dinosaur'
 import type { FoxPilot } from './pilot'
@@ -79,7 +80,7 @@ function balloon(c: Brush, x: number, y: number, s: number) {
   c.fillRect(-8, 31, 16, 4)
   c.restore()
 }
-export function makeSky(whale: CloudWhale, pilot: FoxPilot, island: DinosaurIsland) {
+export function makeSky(whale: CloudWhale, pilot: FoxPilot, island: DinosaurIsland, weather: Weather) {
   const banks = colors.map(([a, b, c], i) => bank(23 + i * 11, a, b, c))
   const grain = document.createElement('canvas')
   grain.width = grain.height = 160
@@ -160,7 +161,8 @@ export function makeSky(whale: CloudWhale, pilot: FoxPilot, island: DinosaurIsla
     }
     if (!front) {
       halo(c, sx, sy + h * 0.05, h * 0.29, '#ffe7886e')
-      c.globalAlpha = 1 - Math.max(whale.visibility, pilot.visibility, island.visibility)
+      c.globalAlpha =
+        1 - Math.max(whale.visibility, pilot.visibility, island.visibility, weather.rain, weather.rainbow)
       balloon(
         c,
         w * (0.192 + 0.03 * Math.sin(t * 0.073)),

@@ -88,7 +88,15 @@ function bunny(c: Brush, x: number, y: number) {
   oval(c, 0, 2, 1.6, 1.2, shade)
   c.restore()
 }
-function coach(c: Brush, d: number, first: boolean) {
+function glow(c: Brush, x: number, y: number, w: number, h: number, light: number) {
+  if (light <= 0) return
+  c.save()
+  c.globalAlpha *= Math.min(1, light)
+  halo(c, x + w / 2, y + h / 2, h * 1.1, '#ffdc6cb0')
+  box(c, x, y, w, h, 7, gradient(c, 0, y, 0, h, '#ffc955', '#fffed7', '#ffb637'))
+  c.restore()
+}
+function coach(c: Brush, d: number, first: boolean, light: number) {
   box(c, -10, -50, 372, 14, 3, black)
   box(c, 12, -88, 304, 60, 5, iron(c, -88, 60), black, 3)
   for (const x of [39, 93, 235, 289]) wheel(c, x, 24, d)
@@ -97,6 +105,7 @@ function coach(c: Brush, d: number, first: boolean) {
   for (let i = 0; i < 7; i++) {
     const x = 19 + i * 42
     box(c, x, -149, 36, 52, 8, gradient(c, 0, -149, 0, 52, '#562939', '#cd6540', '#ffb759'), bronze, 3)
+    glow(c, x + 2, -147, 32, 48, light * 4 - (6 - i) * 0.38)
     box(c, x + 3, -146, 30, 14, 4, '#ffda79')
     line(c, x + 1, -131, x + 34, -131, '#783431', 3)
     if (i === 4 && first) bunny(c, x + 18, -108)
@@ -123,7 +132,7 @@ function bonnet(c: Brush, x: number, y: number, w: number) {
   )
   box(c, x - 4, -170, w + 8, 12, 5, brass(c, -170, 12), shade, 2)
 }
-function locomotive(c: Brush, d: number, light: boolean) {
+function locomotive(c: Brush, d: number, light: boolean, windows: number) {
   c.lineJoin = 'round'
   // Pilot, frame and cylinders
   path(c, 'M396 -63L452 -10H387Z', enamel(c, -62, 50), black, 4)
@@ -167,6 +176,7 @@ function locomotive(c: Brush, d: number, light: boolean) {
   for (const x of [24, 89]) {
     box(c, x, -190, 46, 61, 11, gradient(c, 0, -190, 0, 61, '#512439', '#ff9847', '#ffe68f'), shade, 6)
     box(c, x, -190, 46, 61, 11, 'transparent', sun, 3)
+    glow(c, x + 2, -188, 42, 57, windows * 2)
     line(c, x + 4, -172, x + 42, -172, '#542638', 4)
     path(c, 'M' + (x + 6) + ' -167l11 0 -7 30h-5Z', '#fffbd065')
   }
@@ -199,12 +209,12 @@ function locomotive(c: Brush, d: number, light: boolean) {
   }
 }
 export const trainLengthBehindCab = 5 * 352
-export function train(c: Brush, distance: number, light: boolean, extent: number) {
+export function train(c: Brush, distance: number, light: boolean, extent: number, windows: number) {
   for (let x = -352; x >= -trainLengthBehindCab && x > -extent - 352; x -= 352) {
     c.save()
     c.translate(x, 0)
-    coach(c, distance, x === -352)
+    coach(c, distance, x === -352, windows)
     c.restore()
   }
-  locomotive(c, distance, light)
+  locomotive(c, distance, light, windows)
 }
