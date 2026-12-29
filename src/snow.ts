@@ -1,3 +1,4 @@
+import type { Junctions } from './junction'
 import type { Roof } from './fleet'
 import type { framing } from './camera'
 import type { tunnelAt } from './tunnel'
@@ -187,12 +188,14 @@ export class SnowCountry {
     c.restore()
   }
 
-  roofs(c: Brush, extent: number, roofs: Roof[]) {
+  roofs(c: Brush, extent: number, roofs: Roof[], points: Junctions) {
     if (!this.snow) return
     c.save()
     c.globalAlpha = this.snow
     for (const [x, y, w] of roofs) {
       if (x + w < -extent) continue
+      c.save()
+      points.align(c, x)
       const height = this.cover * 16
       if (height > 0) {
         c.save()
@@ -205,17 +208,17 @@ export class SnowCountry {
         )
         c.restore()
       }
-      if (this.shake >= 1.45) continue
-      for (let i = 0; i < 28; i++) {
-        const [a, b, k] = flakes[i]
-        const u = (this.shake - 0.23 * a) / 1.2
-        if (u < 0 || u > 1) continue
-        const dx = a * w + (a - 0.67) * 145 * u
-        const dy = 320 * u * u - (85 + 148 * k) * u
-        c.globalAlpha = this.snow * (1 - smooth((u - 0.46) / 0.54))
-        oval(c, x + dx, y + dy, 3 + 4 * b, 3 + 5 * b, frost)
-      }
-      c.globalAlpha = this.snow
+      if (this.shake < 1.45)
+        for (let i = 0; i < 28; i++) {
+          const [a, b, k] = flakes[i]
+          const u = (this.shake - 0.23 * a) / 1.2
+          if (u < 0 || u > 1) continue
+          const dx = a * w + (a - 0.67) * 145 * u
+          const dy = 320 * u * u - (85 + 148 * k) * u
+          c.globalAlpha = this.snow * (1 - smooth((u - 0.46) / 0.54))
+          oval(c, x + dx, y + dy, 3 + 4 * b, 3 + 5 * b, frost)
+        }
+      c.restore()
     }
     c.restore()
   }

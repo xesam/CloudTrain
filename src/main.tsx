@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Workshop, WorkshopButton } from './Workshop'
+import { Turnout } from './Turnout'
 import { Yard, YardButton } from './Yard'
 import { Garage, GarageButton } from './Garage'
 import { drive, controls } from './drive'
@@ -14,6 +15,7 @@ function Game() {
   const [state] = useState(controls),
     canvas = useRef<HTMLCanvasElement>(null)
   const [view, select] = useState(state.view)
+  const [approach, setApproach] = useState(state.points.approach)
   const [panel, show] = useState<Panel | null>(null)
   const [vehicle, setVehicle] = useState(state.vehicle)
   function open(name: Panel) {
@@ -30,7 +32,7 @@ function Game() {
   useEffect(() => {
     state.view = view
   }, [view, state])
-  useEffect(() => drive(canvas.current!, state, select), [state])
+  useEffect(() => drive(canvas.current!, state, select, setApproach), [state])
   return (
     <main
       data-view={Math.round(view)}
@@ -66,6 +68,7 @@ function Game() {
           }}
         />
       )}
+      {approach >= 0 && <Turnout key={approach} state={state} index={approach} />}
       <Switches state={state} />
       <Whistle state={state} />
       <Views view={view} select={select} />

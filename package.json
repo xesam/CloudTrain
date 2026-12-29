@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "node tests/drive.mjs && node tests/tunnel.mjs && node tests/visitor.mjs && node tests/whale.mjs && node tests/pilot.mjs && node tests/dinosaur.mjs && node tests/journey.mjs && node tests/day.mjs && node tests/garage.mjs && node tests/workshop.mjs && node tests/yard.mjs",
-    "test:webkit": "node tests/journey.mjs --webkit && node tests/day.mjs --webkit && node tests/garage.mjs --webkit && node tests/workshop.mjs --webkit && node tests/yard.mjs --webkit"
+    "test": "node tests/drive.mjs && node tests/tunnel.mjs && node tests/visitor.mjs && node tests/whale.mjs && node tests/pilot.mjs && node tests/dinosaur.mjs && node tests/journey.mjs && node tests/day.mjs && node tests/garage.mjs && node tests/workshop.mjs && node tests/yard.mjs && node tests/junction.mjs",
+    "test:webkit": "node tests/journey.mjs --webkit && node tests/day.mjs --webkit && node tests/garage.mjs --webkit && node tests/workshop.mjs --webkit && node tests/yard.mjs --webkit && node tests/junction.mjs --webkit"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.2.4",

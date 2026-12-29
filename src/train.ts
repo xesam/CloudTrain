@@ -1,3 +1,4 @@
+import type { Junctions } from './junction'
 import { payload, type Cargo } from './cargo'
 import { capacity, spacing, fleet, type Vehicle } from './fleet'
 import { type Brush, box, oval, gradient, line, path, halo, tau } from './paint'
@@ -469,9 +470,11 @@ export function train(
   v: Vehicle,
   blast: number,
   loads: Cargo[],
+  points: Junctions,
 ) {
   for (let i = 0; i < capacity && i * spacing < extent; i++) {
     c.save()
+    points.align(c, -(i + 1) * spacing)
     c.translate(-(i + 1) * spacing, 0)
     const first = i === loads.length
     if (loads[i]) wagon(c, v, distance, loads[i], blast)
@@ -480,5 +483,8 @@ export function train(
     else loadCar(c, v, distance, first, windows)
     c.restore()
   }
+  c.save()
+  points.align(c, 0)
   locomotive(c, v, distance, light, windows, blast)
+  c.restore()
 }

@@ -1,3 +1,4 @@
+import { Junctions } from './junction'
 import { cargoRoofs, type Cargo } from './cargo'
 import { fleet, capacity, spacing } from './fleet'
 import { Daylight } from './day'
@@ -18,6 +19,7 @@ export function controls() {
   return {
     vehicle: fleet[0],
     loads: [] as Cargo[],
+    points: new Junctions(),
     paused: false,
     distance: 0,
     view: 1,
@@ -64,15 +66,17 @@ export function drive(
   canvas: HTMLCanvasElement,
   state: Controls,
   select: (fn: (view: number) => number) => void,
+  approach: (index: number) => void,
 ) {
   const c = canvas.getContext('2d', { alpha: false })!
+  const { points } = state
   const whale = new CloudWhale()
   const pilot = new FoxPilot()
   const island = new DinosaurIsland()
   const weather = new Weather()
   const winter = new SnowCountry()
   const daylight = new Daylight()
-  const sky = makeSky(whale, pilot, island, weather, winter, daylight)
+  const sky = makeSky(whale, pilot, island, weather, winter, daylight, points)
   const coo = () => state.sound.coo()
   const swoop = () => state.sound.swoop()
   const breathe = () => state.sound.spout()
@@ -100,12 +104,14 @@ export function drive(
   let engineTop = 0,
     engineBottom = 0,
     engineEnd = 0
-  let engineStart = 0
-  const detach = cameraGestures(
-    canvas,
-    select,
-    (x, y) => x >= engineStart && x <= engineEnd && y >= engineTop && y <= engineBottom,
-  )
+  let engineStart = 0,
+    shiftX = 0,
+    shiftY = 0,
+    unit = 1
+  const detach = cameraGestures(canvas, select, (x, y) => {
+    const dy = shiftY + points.height((x - shiftX) / unit) * unit
+    return x >= engineStart && x <= engineEnd && y - dy >= engineTop && y - dy <= engineBottom
+  })
   let roofs = state.vehicle.roofs,
     roofEngine = state.vehicle,
     roofLoads = state.loads
@@ -120,6 +126,10 @@ export function drive(
     v += Math.sign(state.speed - v) * Math.min(Math.abs(state.speed - v), dt * vehicle.acceleration)
     state.distance += v * 390 * dt
     const distance = state.distance
+    const newBlast = Boolean(state.burst)
+    const last = points.approach
+    points.update(distance, dt, newBlast)
+    if (last !== points.approach) approach(points.approach)
     const trackSection = tunnelAt(distance)
     const { start, inside, openTrack, clearance } = trackSection
     state.sound.setTunnel(inside)
@@ -127,7 +137,11 @@ export function drive(
     blast = state.horn || state.burst ? 1 : Math.max(0, blast - dt * 2.3)
     camera += (state.view - camera) * (1 - Math.exp(-dt * 6.5))
     const view = framing(w, h, camera, state.loads.length > 0)
-    const { close, clouds, scale, rail, x } = view
+    const { close, clouds, rail } = view
+    const reveal = points.lookAhead * (1 - view.far - close)
+    const scale = view.scale * (1 - 0.26 * reveal)
+    const x = view.x + 189 * (view.scale - scale) - w * 0.14 * reveal
+    const level = rail - points.height(210) * scale
     const track = visitorTrack(w, h, rail, scale, close)
     track.visibility *= clearance
     const horn = Boolean(state.horn || state.burst)
@@ -146,7 +160,6 @@ export function drive(
       reply,
     )
     if (departed) whale.afterMeeting()
-    const newBlast = Boolean(state.burst)
     if (whale.update(dt, openTrack, clearance, close, newBlast, breathe)) pilot.afterWhale()
     if (pilot.update(dt, v, trackSection, close, newBlast, swoop)) island.afterFlight()
     if (island.update(dt, v, trackSection, close, newBlast, coo)) weather.afterIsland()
@@ -155,6 +168,9 @@ export function drive(
     state.sound.setRain(weather.rain)
     daylight.update(time, newBlast, inside)
     state.burst = 0
+    shiftX = x
+    shiftY = level - rail
+    unit = scale
     engineStart = x - trainLengthBehindCab * scale - 10
     const margin = Math.max(0, (48 - 226 * scale) / 2)
     engineTop = rail - 226 * scale - margin
@@ -169,10 +185,10 @@ export function drive(
     rainCurtain(c, w, h, time, distance, v, weather.rain, false)
     visitor.draw(c, track, distance, time)
     c.save()
-    c.translate(x, rail)
+    c.translate(x, level)
     c.scale(scale, scale)
-    bridge(c, distance, left, right, (h - rail) / scale)
-    tunnel(c, start, left, right, (h - rail) / scale, time, blast)
+    bridge(c, distance, left, right, (h - level) / scale, points, time)
+    tunnel(c, start, left, right, (h - level) / scale, time, blast)
     c.save()
     // Let the exhaust trail back horizontally to keep visitors in sight.
     const passing = Math.max(
@@ -182,9 +198,11 @@ export function drive(
       island.visibility,
       weather.rainbow * 0.85,
       winter.snow,
+      points.scenery,
       daylight.night * 0.75,
       daylight.glow,
     )
+    points.align(c, 0)
     c.translate(0, -228)
     c.scale(1, 1 - 0.68 * passing)
     c.translate(0, 228)
@@ -192,6 +210,7 @@ export function drive(
     if (vehicle.type === 'steam') steam(c, time, v, clouds)
     c.restore()
     c.save()
+    points.align(c, 0)
     if (vehicle.type === 'steam') whistleSteam(c, blast, time)
     c.restore()
     train(
@@ -203,14 +222,15 @@ export function drive(
       vehicle,
       blast,
       state.loads,
+      points,
     )
     if (roofEngine !== vehicle || roofLoads !== state.loads) {
       roofEngine = vehicle
       roofLoads = state.loads
       roofs = cargoRoofs(vehicle, state.loads)
     }
-    winter.roofs(c, -left, roofs)
-    splashes(c, distance, time, v, weather.rain, vehicle.axles, roofs)
+    winter.roofs(c, -left, roofs, points)
+    splashes(c, distance, time, v, weather.rain, vehicle.axles, roofs, points)
     if (inside > 0) {
       c.save()
       c.globalAlpha = inside * (1 - clouds * 0.8)

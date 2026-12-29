@@ -1,3 +1,5 @@
+import { destination } from './destinations'
+import type { Junctions } from './junction'
 import type { Daylight } from './day'
 import type { SnowCountry } from './snow'
 import type { Weather } from './weather'
@@ -95,6 +97,7 @@ export function makeSky(
   weather: Weather,
   winter: SnowCountry,
   daylight: Daylight,
+  points: Junctions,
 ) {
   const banks = colors.map(([a, b, c], i) => {
     const paint = bank(23 + i * 11)
@@ -138,6 +141,7 @@ export function makeSky(
   ) {
     const unit = h / 900
     const { day, night } = daylight
+    const landscape = points.scenery * (1 - close)
     const clear =
       1 -
       Math.max(
@@ -147,6 +151,7 @@ export function makeSky(
         weather.rain,
         weather.rainbow,
         winter.snow,
+        landscape,
       )
     const sun = front ? null : daylight.sky(c, w, h, t, clouds)
     if (!front) {
@@ -177,6 +182,7 @@ export function makeSky(
     const horizon = [0.245, 0.335, 0.405, 0.48, 0.56, 0.731, 0.81, 0.91]
     const levels = [0.39, 0.46, 0.52, 0.59, 0.68, 0.865, 0.935, 1.015]
     for (let i = front ? 5 : 0; i < (front ? 8 : 5); i++) {
+      if (i === 3) destination(c, w, h, t, points, night, landscape, whale.visibility)
       if (i === 3) whale.draw(c, w, h, far, clouds)
       if (i === 4) island.draw(c, w, h, far, clouds)
       const scale = unit * (0.55 + i * 0.07),
@@ -185,7 +191,8 @@ export function makeSky(
         ((d * [0.012, 0.028, 0.056, 0.101, 0.175, 0.315, 0.45, 0.67][i] + t * (4 + i)) * unit) % sw
       const y = h * (levels[i] + (horizon[i] - levels[i]) * clouds + close * 0.19) - scale * 245
       // The nearest crest can pass over the locomotive without hiding it completely.
-      const alpha = i === 5 ? 1 - 0.32 * clouds : 1
+      const alpha = i === 5 ? 1 - 0.32 * clouds : i === 3 || i === 4 ? 1 - landscape : 1
+      if (!alpha) continue
       const layer = banks[i]
       for (let x = -offset; x < w; x += sw) {
         if (day + night < 1) {
@@ -247,7 +254,15 @@ export function makeSky(
   return paint
 }
 
-export function bridge(c: Brush, d: number, left: number, right: number, depth: number) {
+export function bridge(
+  c: Brush,
+  d: number,
+  left: number,
+  right: number,
+  depth: number,
+  points: Junctions,
+  t: number,
+) {
   const span = 960,
     offset = -(d + 290) % span
   const metal = '#502635',
@@ -255,7 +270,7 @@ export function bridge(c: Brush, d: number, left: number, right: number, depth: 
     lit = '#a64439'
   const start = offset + Math.floor((left - offset) / span) * span
   for (let x = start; x < right + span; x += span) {
-    if (x + span < left) continue
+    if (x > right + 65 || x + span < left || points.bridge(c, x, depth, t)) continue
     const cable = (z: number) => -191 + (4 * z * (span - z) * 169) / (span * span)
     c.beginPath()
     c.moveTo(x, -191)
@@ -288,15 +303,15 @@ export function bridge(c: Brush, d: number, left: number, right: number, depth: 
       c.fillRect(x + j, 5, 17, 7)
       c.fillRect(x + j + 24, 5, 17, 7)
     }
-  }
-  for (const [y, height, ink] of [
-    [0, 6, dark],
-    [0, 2, '#f3a45e'],
-    [11, 9, metal],
-    [11, 2, lit],
-    [41, 7, dark],
-  ] as const) {
-    c.fillStyle = ink
-    c.fillRect(left, y, right - left, height)
+    for (const [y, height, ink] of [
+      [0, 6, dark],
+      [0, 2, '#f3a45e'],
+      [11, 9, metal],
+      [11, 2, lit],
+      [41, 7, dark],
+    ] as const) {
+      c.fillStyle = ink
+      c.fillRect(x, y, span + 0.6, height)
+    }
   }
 }
