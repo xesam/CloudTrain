@@ -140,7 +140,7 @@ export class Visitor {
     if (this.wait > 0) {
       this.wait = Math.max(0, this.wait - dt)
       if (!openTrack || !visible) this.wait = Math.max(this.wait, 0.4)
-      return
+      return false
     }
     this.progress += (dt * (runningSpeed + speed * 225)) / 2480
     if (this.progress >= 1.77) {
@@ -149,7 +149,7 @@ export class Visitor {
       this.answerAt = -Infinity
       this.pending = false
       this.held = false
-      return
+      return true
     }
     const x = (1.12 - this.progress) * track.span
     const inRange = visible && x < track.span && x + width > 0
@@ -162,6 +162,7 @@ export class Visitor {
       this.pending = false
       reply()
     }
+    return false
   }
 
   draw(c: Brush, track: ReturnType<typeof visitorTrack>, distance: number, time: number) {

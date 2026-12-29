@@ -4,6 +4,7 @@ import { cameraGestures, framing } from './camera'
 import { train, trainLengthBehindCab } from './train'
 import { RailwaySound } from './sound'
 import { tunnel, tunnelAt } from './tunnel'
+import { CloudWhale } from './whale'
 import { Visitor, visitorTrack } from './visitor'
 
 export function controls() {
@@ -46,8 +47,10 @@ export function drive(
   state: Controls,
   select: (fn: (view: number) => number) => void,
 ) {
-  const c = canvas.getContext('2d', { alpha: false })!,
-    sky = makeSky()
+  const c = canvas.getContext('2d', { alpha: false })!
+  const whale = new CloudWhale()
+  const sky = makeSky(whale)
+  const breathe = () => state.sound.spout()
   const visitor = new Visitor()
   const reply = () => state.sound.reply()
   let frame = 0,
@@ -92,10 +95,14 @@ export function drive(
     state.sound.beat(distance)
     blast = state.horn || state.burst ? 1 : Math.max(0, blast - dt * 2.3)
     camera += (state.view - camera) * (1 - Math.exp(-dt * 6.5))
-    const { close, clouds, scale, rail, x } = framing(w, h, camera)
+    const view = framing(w, h, camera)
+    const { close, clouds, scale, rail, x } = view
     const track = visitorTrack(w, h, rail, scale, close)
     track.visibility *= clearance
-    visitor.update(dt, time, v, openTrack, Boolean(state.horn || state.burst), track, reply)
+    const horn = Boolean(state.horn || state.burst)
+    const departed = visitor.update(dt, time, v, openTrack && !whale.reserved, horn, track, reply)
+    if (departed) whale.afterMeeting()
+    whale.update(dt, openTrack, clearance, close, Boolean(state.burst), breathe)
     state.burst = 0
     engineStart = x - trainLengthBehindCab * scale - 10
     const margin = Math.max(0, (48 - 226 * scale) / 2)
@@ -105,7 +112,7 @@ export function drive(
     const left = -x / scale,
       right = (w - x) / scale
     c.setTransform(dpr, 0, 0, dpr, 0, 0)
-    sky(c, w, h, time, distance, close, clouds, false)
+    sky(c, w, h, time, distance, view, false)
     visitor.draw(c, track, distance, time)
     c.save()
     c.translate(x, rail)
@@ -113,8 +120,8 @@ export function drive(
     bridge(c, distance, left, right, (h - rail) / scale)
     tunnel(c, start, left, right, (h - rail) / scale, time, blast)
     c.save()
-    // Let the exhaust trail back horizontally during a meeting so the bear stays visible.
-    const passing = visitor.presence * track.visibility
+    // Let the exhaust trail back horizontally to keep visitors in sight.
+    const passing = Math.max(visitor.presence * track.visibility, whale.visibility)
     c.translate(0, -228)
     c.scale(1, 1 - 0.68 * passing)
     c.translate(0, 228)
@@ -149,7 +156,7 @@ export function drive(
             .padStart(2, '0'),
       )
     c.restore()
-    sky(c, w, h, time, distance, close, clouds, true)
+    sky(c, w, h, time, distance, view, true)
   }
   frame = requestAnimationFrame(draw)
   return () => {

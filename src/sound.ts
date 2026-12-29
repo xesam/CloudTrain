@@ -102,6 +102,12 @@ export class RailwaySound {
     }
     this.puff(t, 1050, 0.12, 0.42)
   }
+  spout() {
+    if (!this.ctx || this.muted) return
+    const t = this.ctx.currentTime
+    this.puff(t, 640, 0.26, 0.87)
+    this.puff(t + 0.18, 2200, 0.13, 0.75)
+  }
   private puff(t: number, hz: number, volume: number, seconds: number) {
     const ctx = this.ctx!,
       src = ctx.createBufferSource(),

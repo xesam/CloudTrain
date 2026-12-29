@@ -34,12 +34,21 @@
 
 隧道按路程循环出现。默认速度下每圈约 77 秒，穿过隧道约需 16 秒。车灯与声音仍可单独关闭。洞内保留了侧面视野，方便观察车轮。
 
+## 和鲸鱼打招呼
+
+试着点一下最左边的云朵。保持默认速度，和小熊会车、穿过第一座星光隧道后，大约在出发第 47 秒，云里会探出一只蓝鲸。等它游到知乐号上方，拉一下汽笛。它会眯起眼睛，喷出一捧水花，水花上方慢慢亮起一道小彩虹。
+
+![知乐号和鲸鱼一起驶过云海，水花里出现了彩虹](docs/云海鲸鱼.jpg)
+
+云海远景、风景视角和跟随视角都能看见鲸鱼。车轮特写留给连杆和活塞。停在开阔的桥上，小熊和鲸鱼也会轮流来。静音时水花和彩虹仍会出现。长按只喷一次，等彩虹消失后可以再拉一下。
+
 ## 版本记录
 
 游戏在独立的 CloudTrain 仓库中维护，每个版本以一次本地提交和对应的 Git 标签保存。构建产物不纳入版本控制。
 
 | Git 标签 | 内容 |
 | --- | --- |
+| v1.4.0 | 云海鲸鱼、鸣笛喷水和小彩虹 |
 | v1.3.0 | 云间会车、小熊回笛和爱心蒸汽 |
 | v1.2.0 | 星光隧道、洞内灯光和汽笛回声 |
 | v1.1.0 | 云海远景、双指与滚轮缩放、完整列车及远景桥梁 |
@@ -78,7 +87,7 @@ python3 -m http.server 8080 --directory dist
 
 ## 验证与边界
 
-构建后运行 npm test。测试使用 Playwright 的 Chromium，如在新机器上缺少浏览器，可先运行 npx playwright install chromium。测试覆盖会车鸣笛与重复相遇、隧道内外声音采样、静音、洞内停车与再出发、镜头切换、双指捏合与张开、滚轮缩放、灯光、声音开关、双指触控、视口适配和评审入口，截图写入 dist。已检查 1024×768、1194×834、1366×1024 横屏和窄屏布局。尚需在真实 iPad 上试听音量、检查流畅度与小手操作的舒适度。
+构建后运行 npm test。测试使用 Playwright 的 Chromium，如在新机器上缺少浏览器，可先运行 npx playwright install chromium。测试覆盖鲸鱼出场、喷水、彩虹与离场、会车鸣笛与重复相遇、隧道内外声音采样、静音、洞内停车与再出发、镜头切换、双指捏合与张开、滚轮缩放、灯光、声音开关、双指触控、视口适配和评审入口，截图写入 dist。已检查 1024×768、1194×834、1366×1024 横屏和窄屏布局。尚需在真实 iPad 上试听音量、检查流畅度与小手操作的舒适度。
 
 原型保留了原作的落日、分层云海和悬索桥构图，使用 Canvas 2D 重新绘制场景和车辆，未复制原作着色器。车轮、曲柄和活塞按行程联动，驾驶惯性与音效是玩法近似。汽笛和行车声由 Web Audio 合成。本版只包含一段循环线路，未加入录音、关卡、存档或其他世界。
 
@@ -87,7 +96,7 @@ python3 -m http.server 8080 --directory dist
 
 ## 来源
 
-- 游戏绘制与动作在 src/sky.ts、src/tunnel.ts、src/visitor.ts、src/train.ts、src/drive.ts、src/paint.ts 中。游戏控件见 src/Controls.tsx，声音见 src/sound.ts。
+- 游戏绘制与动作在 src/sky.ts、src/tunnel.ts、src/visitor.ts、src/whale.ts、src/train.ts、src/drive.ts、src/paint.ts 中。游戏控件见 src/Controls.tsx，声音见 src/sound.ts。
 - src/kit 仅包含 UI Proto Creator 的 harness/floating-window、gallery/frame 及其依赖，已将跨包引用改为本地相对路径。评审控件使用工具包默认主题，游戏控件独立绘制。
 - shadcn-admin 快照 e16c87f213a5ba5e45964e9b67c792105ec74d26 提供主题、工具函数和基础组件。shadcn/ui 快照 968d8cb9dc42ae5d52e8fd356cf84596ec832a26 提供按钮。许可文本位于 docs/licenses。
 
@@ -96,4 +105,4 @@ python3 -m http.server 8080 --directory dist
 本项目基于 [incarnation-gem/sunset-cloud-train](https://github.com/incarnation-gem/sunset-cloud-train) 的创意继续创作，经原作者同意，以 [MIT 许可](LICENSE) 发布。构建时会将本项目与第三方许可文本一并输出到 dist/licenses。
 
 ## 知乐的旅行手记
-[知乐的旅行手记](docs/旅程与计划.md) · [下一站，云海鲸鱼](docs/旅程与计划.md#下一站云海鲸鱼) · [后续路线](docs/旅程与计划.md#后续路线) · [隐藏彩蛋](docs/旅程与计划.md#隐藏彩蛋)
+[知乐的旅行手记](docs/旅程与计划.md) · [下一站，小狐狸飞行员](docs/旅程与计划.md#下一站小狐狸飞行员) · [后续路线](docs/旅程与计划.md#后续路线) · [隐藏彩蛋](docs/旅程与计划.md#隐藏彩蛋)

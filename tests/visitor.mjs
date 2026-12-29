@@ -1,3 +1,4 @@
+import { animationClock } from './animation.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 
@@ -10,23 +11,8 @@ try {
   })
   const errors = []
   page.on('pageerror', (e) => errors.push(e))
+  const step = await animationClock(page)
   await page.addInitScript(() => {
-    const queue = new Map()
-    let id = 0,
-      now = 0
-    window.requestAnimationFrame = (fn) => {
-      queue.set(++id, fn)
-      return id
-    }
-    window.cancelAnimationFrame = (key) => queue.delete(key)
-    window.step = (n) => {
-      for (let i = 0; i < n; i++) {
-        now += 50
-        const batch = [...queue.values()]
-        queue.clear()
-        for (const fn of batch) fn(now)
-      }
-    }
     // Count the transient whistle voices separately from the driver's sustained pipes.
     const start = OscillatorNode.prototype.start
     window.voices = []
@@ -35,10 +21,6 @@ try {
       return start.call(this, ...args)
     }
   })
-  const step = async (n) => {
-    await page.waitForTimeout(40)
-    await page.evaluate((n) => window.step(n), n)
-  }
   const voices = () => page.evaluate(() => window.voices.length)
   const click = (name) => page.getByLabel(name, { exact: true }).dispatchEvent('click')
   const reset = async () => {

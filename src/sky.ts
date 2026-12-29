@@ -1,3 +1,5 @@
+import type { framing } from './camera'
+import type { CloudWhale } from './whale'
 import { type Brush, gradient, halo, line, oval, path, random, tau } from './paint'
 
 // Tile each cloud bank separately so that the sky drifts even at a station.
@@ -75,7 +77,7 @@ function balloon(c: Brush, x: number, y: number, s: number) {
   c.fillRect(-8, 31, 16, 4)
   c.restore()
 }
-export function makeSky() {
+export function makeSky(whale: CloudWhale) {
   const banks = colors.map(([a, b, c], i) => bank(23 + i * 11, a, b, c))
   const grain = document.createElement('canvas')
   grain.width = grain.height = 160
@@ -95,8 +97,7 @@ export function makeSky() {
     h: number,
     t: number,
     d: number,
-    zoom: number,
-    clouds: number,
+    { close, far, clouds }: ReturnType<typeof framing>,
     front: boolean,
   ) {
     const unit = h / 900,
@@ -143,11 +144,12 @@ export function makeSky() {
     const horizon = [0.245, 0.335, 0.405, 0.48, 0.56, 0.731, 0.81, 0.91]
     const levels = [0.39, 0.46, 0.52, 0.59, 0.68, 0.865, 0.935, 1.015]
     for (let i = front ? 5 : 0; i < (front ? 8 : 5); i++) {
+      if (i === 3) whale.draw(c, w, h, far, clouds)
       const scale = unit * (0.55 + i * 0.07),
         sw = 2048 * scale
       const offset =
         ((d * [0.012, 0.028, 0.056, 0.101, 0.175, 0.315, 0.45, 0.67][i] + t * (4 + i)) * unit) % sw
-      const y = h * (levels[i] + (horizon[i] - levels[i]) * clouds + zoom * 0.19) - scale * 245
+      const y = h * (levels[i] + (horizon[i] - levels[i]) * clouds + close * 0.19) - scale * 245
       // The nearest crest can pass over the locomotive without hiding it completely.
       if (i === 5) c.globalAlpha = 1 - 0.32 * clouds
       for (let x = -offset; x < w; x += sw) c.drawImage(banks[i], x, y, sw + 0.6, 880 * scale)
@@ -155,6 +157,7 @@ export function makeSky() {
     }
     if (!front) {
       halo(c, sx, sy + h * 0.05, h * 0.29, '#ffe7886e')
+      c.globalAlpha = 1 - whale.visibility
       balloon(
         c,
         w * (0.192 + 0.03 * Math.sin(t * 0.073)),
@@ -178,6 +181,7 @@ export function makeSky() {
         c.fill()
         c.restore()
       }
+      c.globalAlpha = 1
     } else {
       for (const [x, y, r] of flecks) {
         const fx = (((x * 3 * w - d * 0.16 * unit) % w) + w) % w,

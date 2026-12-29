@@ -12,7 +12,7 @@ export function framing(w: number, h: number, camera: number) {
   const scale = base * 0.42 ** far * 0.32 ** clouds * (nearScale / base) ** close
   const rail = h * (0.63 + far * 0.025 + close * 0.025 - clouds * 0.018)
   const x = w * (0.53 + far * 0.04 - close * 0.1 + clouds * 0.018) - scale * 189
-  return { scale, rail, x, close, clouds }
+  return { scale, rail, x, close, far, clouds }
 }
 
 // Listen only on the scenery. Two hands operating the horn and lever never zoom.
