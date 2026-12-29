@@ -52,14 +52,19 @@ export function wheel(c: Brush, x: number, r: number, distance: number, vehicle 
   stud(c, 0, 0, 2.3)
   c.restore()
 }
+// One slider-crank model for the driving wheels and the enlarged workshop model.
+export function crank(angle: number, radius: number, length: number) {
+  const throwRadius = (radius * 20) / 42
+  const dx = throwRadius * Math.cos(angle),
+    dy = throwRadius * Math.sin(angle)
+  return { dx, dy, slide: dx + Math.sqrt(length ** 2 - dy ** 2) }
+}
 function rods(c: Brush, d: number, { drivers, radius: r }: Vehicle) {
   const main = drivers[Math.floor(drivers.length / 2)]
-  const dx = ((r * 20) / 42) * Math.cos(d / r),
-    dy = ((r * 20) / 42) * Math.sin(d / r)
+  const { dx, dy, slide } = crank(d / r, r, 324 - main)
   const y = -r + dy,
-    pin = main + dx
-  // Fixed-length connecting rod meets a horizontally constrained piston.
-  const piston = pin + Math.sqrt((324 - main) ** 2 - dy ** 2)
+    pin = main + dx,
+    piston = main + slide
   c.lineCap = 'round'
   line(c, piston, -r, 382, -r, black, 11)
   line(c, piston, -r - 1, 382, -r - 1, '#e5b585', 6)

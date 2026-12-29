@@ -1,7 +1,11 @@
-.garage-key {
+.train-tools {
+  display: flex;
+  gap: var(--u);
   position: absolute;
   left: calc(var(--pad) + 16.8 * var(--u));
   top: var(--pad);
+}
+.garage-key {
   width: clamp(46px, calc(var(--u) * 5.2), 80px);
   aspect-ratio: 1;
   padding: 0.45em;
@@ -13,7 +17,7 @@
     0 5px #75373788,
     0 7px 12px #49233732;
 }
-.game[data-view='2'] .garage-key {
+.game[data-view='2'] .train-tools {
   left: var(--pad);
 }
 .garage-key:active {
@@ -250,5 +254,15 @@
   }
   .garage .try-whistle {
     width: max(7em, 36px);
+  }
+}
+
+@media (max-width: 375px) and (orientation: portrait) {
+  .train-tools {
+    left: var(--pad);
+    top: calc(var(--pad) + var(--u) * 5.3);
+  }
+  .game[data-view='2'] .train-tools {
+    top: var(--pad);
   }
 }

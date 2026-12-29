@@ -40,6 +40,20 @@
 
 ![大轮号的两只大轮子和连杆](docs/大轮号.jpg)
 
+## 小小机械工程师
+
+[看 20 秒试玩，跟着知乐号进工坊](docs/小小机械工程师.mp4)
+
+点左上角车库旁的绿色扳手，桥上的旅程就暂停了。放大的模型从行车时的车轮位置开始慢慢转。就算知乐把火车停在桥上，也能在这里玩车轮。
+
+![金色蒸汽从右边推活塞，连杆带动车轮](docs/小小机械工程师.jpg)
+
+- **拨一拨**　轻点画面就能停住或继续。手指沿着轮缘画圈，正着反着都能转。暂停后拨动，松手就停在那儿。
+- **看一看**　小乌龟慢慢转，点一下换小兔子快快转。放大镜可以切换车轮和整辆车。看蒸汽机车时，留意金色蒸汽从哪一侧进入，红色活塞就往另一侧移动。
+- **动动手**　点油壶给车轮上油。点海绵看泡泡飘起来，也能在整车画面里用手指来回擦。知乐号、大轮号、黑山号和圣诞号还可以加水、添煤，看看水面升起、炉火跳动。
+
+保养可以随意重复，静音时仍能看到所有动作。点右上角的叉号或按 Esc 就能接着开，原来的位置、车速、镜头和开关都保留。工坊使用简化的机械模型，拨动车轮和保养都不会改变行车状态。
+
 ## 和小熊打招呼
 
 保持默认跟随视角，大约 5 秒后，一列蓝绿色小火车会从右边开来。看见小熊司机时，轻轻拉一下左下角的汽笛。小熊会用低一点的笛声回应，车头上方还会飘起一颗红心。静音时也能看到爱心。
@@ -116,6 +130,7 @@
 
 | Git 标签 | 内容 |
 | --- | --- |
+| v2.1.0 | 小小机械工程师，手拨车轮、慢看透明汽缸、上油、加水、添煤和洗车 |
 | v2.0.0 | 知乐的火车库，七辆车可以自由换乘、看车轮和试鸣汽笛 |
 | v1.9.0 | 看小镇亮灯，在月亮下鸣笛点亮七颗星，再迎着朝阳出发 |
 | v1.8.0 | 看小企鹅滑过挂着彩灯的松林。车顶和烟囱落满雪时，鸣笛就能抖落一阵雪花 |
@@ -161,9 +176,9 @@ python3 -m http.server 8080 --directory dist
 
 ## 验证与边界
 
-构建后运行 npm test。测试使用 Playwright 的 Chromium，如在新机器上缺少浏览器，可先运行 npx playwright install chromium。测试覆盖火车库选车、七种车轮和汽笛、试鸣、静音反馈、换车与取消、停车时昼夜轮换、静音鸣笛点亮七颗星、小企鹅滑雪、积雪与鸣笛落雪、雨声与静音、轮下水花和雨后彩虹、恐龙岛出场与重逢、小恐龙跟车和跳跃、大小恐龙回应汽笛、飞机跟车、翻跟斗和爱心尾迹、鲸鱼出场、喷水、彩虹与离场、会车鸣笛与重复相遇、隧道内外声音采样、静音、洞内停车与再出发、镜头切换、双指捏合与张开、滚轮缩放、灯光、声音开关、双指触控、视口适配和评审入口，截图写入 dist。已检查 1024×768、1194×834、1366×1024 横屏和窄屏布局。
+构建后运行 npm test。测试使用 Playwright 的 Chromium，如在新机器上缺少浏览器，可先运行 npx playwright install chromium。测试覆盖手拨车轮、活塞往返、反向箭头、慢动作、四种保养、火车库选车、七种车轮和汽笛、试鸣、静音反馈、换车与取消、停车时昼夜轮换、静音鸣笛点亮七颗星、小企鹅滑雪、积雪与鸣笛落雪、雨声与静音、轮下水花和雨后彩虹、恐龙岛出场与重逢、小恐龙跟车和跳跃、大小恐龙回应汽笛、飞机跟车、翻跟斗和爱心尾迹、鲸鱼出场、喷水、彩虹与离场、会车鸣笛与重复相遇、隧道内外声音采样、静音、洞内停车与再出发、镜头切换、双指捏合与张开、滚轮缩放、灯光、声音开关、双指触控、视口适配和评审入口，截图写入 dist。已检查 1024×768、1194×834、1366×1024 横屏和窄屏布局。
 
-在 Safari 所用的 WebKit 引擎上也可以复查最近四站。首次运行前执行 `npx playwright install webkit`，然后运行 `npm run test:webkit`。这组测试覆盖火车库、雨雪、昼夜、静音及鸣笛互动。尚需在真实 iPad 上试听音量、检查流畅度与小手操作的舒适度。
+在 Safari 所用的 WebKit 引擎上也可以复查最近五站。首次运行前执行 `npx playwright install webkit`，然后运行 `npm run test:webkit`。这组测试覆盖手拨车轮、活塞往返、反向箭头、慢动作、四种保养、火车库、雨雪、昼夜、静音及鸣笛互动。尚需在真实 iPad 上试听音量、检查流畅度与小手操作的舒适度。
 
 原型保留了原作的落日、分层云海和悬索桥构图，使用 Canvas 2D 重新绘制场景和车辆，未复制原作着色器。车轮、曲柄和活塞按行程联动，驾驶惯性与音效是玩法近似。汽笛和行车声由 Web Audio 合成。本版只包含一段循环线路，未加入录音、关卡、存档或其他世界。
 
@@ -172,7 +187,7 @@ python3 -m http.server 8080 --directory dist
 
 ## 来源
 
-- 游戏绘制与动作在 src/sky.ts、src/tunnel.ts、src/visitor.ts、src/whale.ts、src/pilot.ts、src/dinosaur.ts、src/weather.ts、src/snow.ts、src/day.ts、src/train.ts、src/drive.ts、src/paint.ts 中。车型参数见 src/fleet.ts，火车库见 src/Garage.tsx 和 src/garage.css，驾驶控件见 src/Controls.tsx，声音见 src/sound.ts。
+- 游戏绘制与动作在 src/sky.ts、src/tunnel.ts、src/visitor.ts、src/whale.ts、src/pilot.ts、src/dinosaur.ts、src/weather.ts、src/snow.ts、src/day.ts、src/train.ts、src/drive.ts、src/paint.ts 中。车型参数见 src/fleet.ts，火车库见 src/Garage.tsx 和 src/garage.css，工坊见 src/Workshop.tsx、src/mechanism.ts 和 src/workshop.css，驾驶控件见 src/Controls.tsx，声音见 src/sound.ts。
 - src/kit 仅包含 UI Proto Creator 的 harness/floating-window、gallery/frame 及其依赖，已将跨包引用改为本地相对路径。评审控件使用工具包默认主题，游戏控件独立绘制。
 - shadcn-admin 快照 e16c87f213a5ba5e45964e9b67c792105ec74d26 提供主题、工具函数和基础组件。shadcn/ui 快照 968d8cb9dc42ae5d52e8fd356cf84596ec832a26 提供按钮。许可文本位于 docs/licenses。
 
@@ -181,4 +196,4 @@ python3 -m http.server 8080 --directory dist
 本项目基于 [incarnation-gem/sunset-cloud-train](https://github.com/incarnation-gem/sunset-cloud-train) 的创意继续创作，经原作者同意，以 [MIT 许可](LICENSE) 发布。构建时会将本项目与第三方许可文本一并输出到 dist/licenses。
 
 ## 知乐的旅行手记
-[知乐的旅行手记](docs/旅程与计划.md) · [下一站，小小机械工程师](docs/旅程与计划.md#下一站小小机械工程师) · [后续路线](docs/旅程与计划.md#后续路线) · [隐藏彩蛋](docs/旅程与计划.md#隐藏彩蛋)
+[知乐的旅行手记](docs/旅程与计划.md) · [下一站，今天拉什么货物](docs/旅程与计划.md#下一站今天拉什么货物) · [后续路线](docs/旅程与计划.md#后续路线) · [隐藏彩蛋](docs/旅程与计划.md#隐藏彩蛋)

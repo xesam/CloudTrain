@@ -16,7 +16,8 @@ import { Visitor, visitorTrack } from './visitor'
 export function controls() {
   return {
     vehicle: fleet[0],
-    garage: false,
+    paused: false,
+    distance: 0,
     view: 1,
     speed: 0.45,
     horn: false,
@@ -77,7 +78,6 @@ export function drive(
   const reply = () => state.sound.reply()
   let frame = 0,
     previous = 0,
-    distance = 0,
     time = 0,
     v = state.speed,
     camera = state.view,
@@ -109,11 +109,12 @@ export function drive(
     if (!w || !h) return
     const dt = Math.min(0.05, (now - previous) / 1000)
     previous = now
-    if (state.garage) return
+    if (state.paused) return
     const vehicle = state.vehicle
     time += dt
     v += Math.sign(state.speed - v) * Math.min(Math.abs(state.speed - v), dt * vehicle.acceleration)
-    distance += v * 390 * dt
+    state.distance += v * 390 * dt
+    const distance = state.distance
     const trackSection = tunnelAt(distance)
     const { start, inside, openTrack, clearance } = trackSection
     state.sound.setTunnel(inside)

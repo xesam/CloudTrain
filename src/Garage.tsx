@@ -7,7 +7,7 @@ import { box, gradient, halo, line, oval, path, type Brush } from './paint'
 import './garage.css'
 
 // The roundhouse backdrop stays still while the engine runs on the rollers.
-function roundhouse(c: Brush) {
+export function roundhouse(c: Brush) {
   const ink = '#452538'
   c.fillStyle = gradient(c, 0, 0, 0, 400, '#683541', '#ad5850', '#66303e')
   c.fillRect(0, 0, 1000, 400)

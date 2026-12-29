@@ -1,0 +1,115 @@
+.workshop-key {
+  display: grid;
+  place-items: center;
+}
+.workshop-key svg {
+  width: 100%;
+  height: 100%;
+  stroke-width: 2.3;
+}
+.garage.workshop {
+  --g: min(0.94vw, 1.38vh, 15px);
+  background: linear-gradient(100deg, #6c3033, #a95d41 48%, #7b3435);
+}
+.workshop header {
+  position: relative;
+}
+.workshop h2 {
+  font-size: 3.55em;
+  line-height: 2.6;
+}
+.vehicle-badge {
+  position: absolute;
+  left: 1.2em;
+  background: #552839;
+  color: #ffe09b;
+  letter-spacing: 0.1em;
+  border: 0.1em solid #e4a24c;
+  border-radius: 1em;
+  padding: 0.1em 0.65em;
+  font-weight: bold;
+  font-size: 2.25em;
+}
+.workshop .roundhouse canvas {
+  touch-action: none;
+  cursor: grab;
+}
+.workshop .roundhouse canvas:active {
+  cursor: grabbing;
+}
+.garage.workshop footer {
+  padding: 2.3em 1em 1.7em;
+  gap: 4em;
+}
+.work-motion,
+.work-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.8em;
+}
+.workshop .work-motion button {
+  width: 10em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 0.35em #ffdf89,
+    0 0.4em #552033;
+}
+.workshop .work-motion button:first-child,
+.workshop .work-motion button[aria-pressed='true'] {
+  background: linear-gradient(#70d8b3, #117568);
+  color: #fffbda;
+}
+.workshop .work-tools button {
+  width: 12em;
+  height: 12em;
+  border-radius: 2.1em;
+  flex-direction: column;
+  background: linear-gradient(#fffce2, #ffd789);
+  border-width: 0.32em;
+  gap: 0.4em;
+}
+.work-tools button span {
+  font-size: 2.35em;
+  line-height: 1.05;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+}
+.workshop .work-tools button svg {
+  width: 68%;
+  height: 60%;
+}
+@media (max-aspect-ratio: 1/1) {
+  .garage.workshop {
+    --g: min(0.96vw, 1.02vh);
+  }
+  .workshop h2 {
+    font-size: 4.65em;
+    line-height: 3.2;
+  }
+  .workshop .vehicle-badge {
+    font-size: 3.2em;
+    left: 0.42em;
+  }
+  .garage.workshop footer {
+    flex-direction: column;
+    gap: 3.4em;
+    padding: 4em 1em 3em;
+  }
+  .work-motion,
+  .work-tools {
+    gap: 3em;
+  }
+  .workshop .work-motion button {
+    width: 14em;
+  }
+  .workshop .work-tools button {
+    width: 20em;
+    height: 21em;
+    border-radius: 3em;
+  }
+  .work-tools button span {
+    font-size: 4.2em;
+  }
+}
