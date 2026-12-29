@@ -1,3 +1,4 @@
+import { Daylight } from './day'
 import { halo, oval, random, type Brush } from './paint'
 import { bridge, makeSky } from './sky'
 import { cameraGestures, framing } from './camera'
@@ -57,7 +58,8 @@ export function drive(
   const island = new DinosaurIsland()
   const weather = new Weather()
   const winter = new SnowCountry()
-  const sky = makeSky(whale, pilot, island, weather, winter)
+  const daylight = new Daylight()
+  const sky = makeSky(whale, pilot, island, weather, winter, daylight)
   const coo = () => state.sound.coo()
   const swoop = () => state.sound.swoop()
   const breathe = () => state.sound.spout()
@@ -133,6 +135,7 @@ export function drive(
     if (weather.update(dt, v, distance, trackSection)) winter.afterRainbow()
     winter.update(dt, v, trackSection, newBlast)
     state.sound.setRain(weather.rain)
+    daylight.update(time, newBlast, inside)
     state.burst = 0
     engineStart = x - trainLengthBehindCab * scale - 10
     const margin = Math.max(0, (48 - 226 * scale) / 2)
@@ -161,6 +164,8 @@ export function drive(
       island.visibility,
       weather.rainbow * 0.85,
       winter.snow,
+      daylight.night * 0.75,
+      daylight.glow,
     )
     c.translate(0, -228)
     c.scale(1, 1 - 0.68 * passing)
@@ -171,7 +176,7 @@ export function drive(
     c.save()
     whistleSteam(c, blast, time)
     c.restore()
-    train(c, distance, state.light, -left, Math.max(weather.rain, winter.snow))
+    train(c, distance, state.light, -left, Math.max(weather.rain, winter.snow, daylight.night))
     winter.roofs(c, -left)
     splashes(c, distance, time, v, weather.rain)
     if (inside > 0) {

@@ -1,8 +1,10 @@
-import { chromium } from 'playwright'
+import { chromium, webkit } from 'playwright'
 import assert from 'node:assert/strict'
 import { animationClock } from './animation.mjs'
 
-const browser = await chromium.launch()
+const useWebKit = process.argv.includes('--webkit')
+const browser = await (useWebKit ? webkit : chromium).launch()
+const prefix = useWebKit ? 'dist/webkit-' : 'dist/'
 try {
   const page = await browser.newPage({
     viewport: { width: 1024, height: 768 },
@@ -31,7 +33,7 @@ try {
   })
   async function scene(name) {
     await page.evaluate(() => document.activeElement.blur())
-    await page.screenshot({ path: 'dist/' + name + '.png' })
+    await page.screenshot({ path: prefix + name + '.png' })
     return page.locator('canvas').evaluate((canvas) => {
       const { width: w, height: h } = canvas
       const pixels = canvas.getContext('2d').getImageData(0, 0, w, h).data
@@ -125,7 +127,7 @@ try {
   assert((await scene('thaw')).red < 100)
   assert.deepEqual(errors, [])
   console.log(
-    'Rain, warm windows, moving and stopped wheels, mute clearing skies, penguin, snow buildup and whistle passed.',
+    'Rain, warm windows, moving and stopped wheels, mute, clearing skies, penguin, snow buildup and whistle passed.',
   )
 } finally {
   await browser.close()

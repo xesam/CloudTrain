@@ -32,14 +32,15 @@ try {
         const r = data[i],
           g = data[i + 1],
           b = data[i + 2]
-        if (b - r > 75 && b - g > 25) blue++
+        // The blue band on the whale's back is darker than the noon sky and greener than twilight.
+        if (g - r > 38 && g - r < 80 && b - r > 110 && b < 197) blue++
         if (g - r > 75 && g - b > 35) green++
       }
       return { blue, green }
     })
     if (name) await page.screenshot({ path: 'dist/' + name + '.png' })
     const info = (name ?? 'sky') + ' ' + JSON.stringify(colors)
-    assert.equal(colors.blue > 3500, whale, info)
+    assert.equal(colors.blue > 750, whale, info)
     assert.equal(colors.green > 150, rainbow, info)
   }
 

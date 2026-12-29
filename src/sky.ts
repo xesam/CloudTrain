@@ -1,3 +1,4 @@
+import type { Daylight } from './day'
 import type { SnowCountry } from './snow'
 import type { Weather } from './weather'
 import type { framing } from './camera'
@@ -7,11 +8,9 @@ import type { CloudWhale } from './whale'
 import { type Brush, gradient, halo, line, oval, path, random, tau } from './paint'
 
 // Tile each cloud bank separately so that the sky drifts even at a station.
-function bank(seed: number, top: string, base: string, depth: string) {
-  const tile = document.createElement('canvas')
-  const w = (tile.width = 2048),
-    h = (tile.height = 880),
-    c = tile.getContext('2d')!
+function bank(seed: number) {
+  const w = 2048,
+    h = 880
   const rand = random(seed)
   const heights = new Float32Array(w)
   for (let x = 0; x < w; x++)
@@ -35,23 +34,31 @@ function bank(seed: number, top: string, base: string, depth: string) {
       const x = (w + ((j * direction) % w)) % w
       heights[x] = Math.min(heights[x], heights[(x + w - direction) % w] + 1.7)
     }
-  const draw = (shift: number, paint: string | CanvasGradient, rough: number) => {
-    c.beginPath()
-    c.moveTo(0, h)
-    for (let x = 0; x <= w; x++)
-      c.lineTo(
-        x,
-        heights[x % w] + shift + rough * (Math.sin((x * tau * 6) / w) + 0.4 * Math.sin((x * tau * 23) / w)),
-      )
-    c.lineTo(w, h)
-    c.fillStyle = paint
-    c.fill()
+  // Reuse the same ridgeline so the cloud silhouettes stay still through the colour change.
+  return (top: string, base: string, depth: string, resolution = 1) => {
+    const tile = document.createElement('canvas')
+    tile.width = w * resolution
+    tile.height = h * resolution
+    const c = tile.getContext('2d')!
+    c.scale(resolution, resolution)
+    const draw = (shift: number, paint: string | CanvasGradient, rough: number) => {
+      c.beginPath()
+      c.moveTo(0, h)
+      for (let x = 0; x <= w; x++)
+        c.lineTo(
+          x,
+          heights[x % w] + shift + rough * (Math.sin((x * tau * 6) / w) + 0.4 * Math.sin((x * tau * 23) / w)),
+        )
+      c.lineTo(w, h)
+      c.fillStyle = paint
+      c.fill()
+    }
+    draw(0, top, 0)
+    draw(8, gradient(c, 0, 135, 0, 280, top, base), 6)
+    draw(36, gradient(c, 0, 136, 0, 335, base, depth), 20)
+    draw(118, gradient(c, 0, 240, 0, 320, base, depth), 44)
+    return tile
   }
-  draw(0, top, 0)
-  draw(8, gradient(c, 0, 135, 0, 280, top, base), 6)
-  draw(36, gradient(c, 0, 136, 0, 335, base, depth), 20)
-  draw(118, gradient(c, 0, 240, 0, 320, base, depth), 44)
-  return tile
 }
 const colors = [
   ['#fff6cb', '#ffe6a3', '#ffb375'],
@@ -87,8 +94,27 @@ export function makeSky(
   island: DinosaurIsland,
   weather: Weather,
   winter: SnowCountry,
+  daylight: Daylight,
 ) {
-  const banks = colors.map(([a, b, c], i) => bank(23 + i * 11, a, b, c))
+  const banks = colors.map(([a, b, c], i) => {
+    const paint = bank(23 + i * 11)
+    const distance = i < 5 ? i : 7 - i
+    return {
+      sunset: paint(a, b, c),
+      noon: paint(
+        '#ffffef',
+        ['#fff8dc', '#fff2dd', '#ffe4cc', '#cedeed', '#aecbed'][distance],
+        ['#fcd9bc', '#cbdfee', '#95c8e3', '#80b4d8', '#6b98c5'][distance],
+        0.5,
+      ),
+      night: paint(
+        ['#eca8c5', '#c78ec5', '#9b8bcc', '#928adf', '#887ec1'][distance],
+        ['#a173ab', '#825d9b', '#615298', '#4a4788', '#413c72'][distance],
+        ['#724779', '#513d77', '#342f65', '#282954', '#191d4c'][distance],
+        0.5,
+      ),
+    }
+  })
   const grain = document.createElement('canvas')
   grain.width = grain.height = 160
   const ctx = grain.getContext('2d')!,
@@ -110,25 +136,21 @@ export function makeSky(
     { close, far, clouds }: ReturnType<typeof framing>,
     front: boolean,
   ) {
-    const unit = h / 900,
-      sx = w * 0.767,
-      sy = h * (0.337 - clouds * 0.11)
+    const unit = h / 900
+    const { day, night } = daylight
+    const clear =
+      1 -
+      Math.max(
+        whale.visibility,
+        pilot.visibility,
+        island.visibility,
+        weather.rain,
+        weather.rainbow,
+        winter.snow,
+      )
+    const sun = front ? null : daylight.sky(c, w, h, t, clouds)
     if (!front) {
-      const sky = c.createLinearGradient(0, 0, 0, h)
-      for (const [pos, color] of [
-        [0, '#54578d'],
-        [0.16, '#b180a0'],
-        [0.305, '#ff9775'],
-        [0.44, '#ffcf84'],
-        [0.59, '#ff9156'],
-      ] as const)
-        sky.addColorStop(pos, color)
-      c.fillStyle = sky
-      c.fillRect(0, 0, w, h)
-      halo(c, sx, sy, h * 0.55, '#ffdc7ff7')
-      halo(c, sx, sy, h * 0.235, '#fff69ae8')
-      oval(c, sx, sy, 0.083 * h, 0.083 * h, '#fffad4')
-      halo(c, sx, sy, h * 0.12, '#fffedd')
+      c.globalAlpha = (1 - night) * (1 - day)
       for (const [x, y, r] of stars) oval(c, w * x, h * y, r * unit, r * unit, '#fff5cf94')
       for (const [x, y, l] of [
         [0.09, 0.277, 0.15],
@@ -151,6 +173,7 @@ export function makeSky(
           )
       }
     }
+    c.globalAlpha = 1
     const horizon = [0.245, 0.335, 0.405, 0.48, 0.56, 0.731, 0.81, 0.91]
     const levels = [0.39, 0.46, 0.52, 0.59, 0.68, 0.865, 0.935, 1.015]
     for (let i = front ? 5 : 0; i < (front ? 8 : 5); i++) {
@@ -162,22 +185,27 @@ export function makeSky(
         ((d * [0.012, 0.028, 0.056, 0.101, 0.175, 0.315, 0.45, 0.67][i] + t * (4 + i)) * unit) % sw
       const y = h * (levels[i] + (horizon[i] - levels[i]) * clouds + close * 0.19) - scale * 245
       // The nearest crest can pass over the locomotive without hiding it completely.
-      if (i === 5) c.globalAlpha = 1 - 0.32 * clouds
-      for (let x = -offset; x < w; x += sw) c.drawImage(banks[i], x, y, sw + 0.6, 880 * scale)
+      const alpha = i === 5 ? 1 - 0.32 * clouds : 1
+      const layer = banks[i]
+      for (let x = -offset; x < w; x += sw) {
+        if (day + night < 1) {
+          // Account for the second layer covering part of the translucent foreground.
+          c.globalAlpha = (alpha * (1 - (day + night))) / (1 - alpha * (day + night))
+          c.drawImage(layer.sunset, x, y, sw + 0.6, 880 * scale)
+        }
+        if (day + night > 0) {
+          c.globalAlpha = alpha * (day + night)
+          c.drawImage(day > 0 ? layer.noon : layer.night, x, y, sw + 0.6, 880 * scale)
+        }
+      }
       c.globalAlpha = 1
     }
-    if (!front) {
-      halo(c, sx, sy + h * 0.05, h * 0.29, '#ffe7886e')
-      c.globalAlpha =
-        1 -
-        Math.max(
-          whale.visibility,
-          pilot.visibility,
-          island.visibility,
-          weather.rain,
-          weather.rainbow,
-          winter.snow,
-        )
+    if (sun) {
+      c.globalAlpha = (1 - night) * (1 - day)
+      halo(c, sun.sx, sun.sy + h * 0.05, h * 0.29, '#ffe7886e')
+      c.globalAlpha = 1
+      daylight.town(c, w, h, d, far, clear * (1 - close))
+      c.globalAlpha = (1 - night) * clear
       balloon(
         c,
         w * (0.192 + 0.03 * Math.sin(t * 0.073)),
@@ -203,7 +231,9 @@ export function makeSky(
       }
       c.globalAlpha = 1
       pilot.draw(c, w, h, far, clouds)
+      daylight.constellation(c, w, h, t)
     } else {
+      daylight.fireflies(c, w, h, t, d)
       for (const [x, y, r] of flecks) {
         const fx = (((x * 3 * w - d * 0.16 * unit) % w) + w) % w,
           fy = h * (0.69 + 0.32 * y + 0.02 * Math.cos(t + y * 18))
