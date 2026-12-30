@@ -1,5 +1,6 @@
 import { chromium, webkit } from 'playwright'
 import assert from 'node:assert/strict'
+import { pick } from './picker.mjs'
 import { animationClock } from './animation.mjs'
 
 const useWebKit = process.argv.includes('--webkit')
@@ -82,30 +83,35 @@ try {
     const rect = await key(name).boundingBox()
     const x = rect.x + rect.width / 2,
       y = rect.y + rect.height / 2
-    const dx = up ? 0 : 68,
-      dy = up ? -200 : 0
+    const dx = up ? 0 : 85,
+      dy = up ? -200 : -26
     if (cdp) {
       const send = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points })
       await send('touchStart', [{ x, y, id: 1 }])
       await send('touchMove', [{ x: x + dx, y: y + dy, id: 1 }])
-      await page.locator('.held-load').waitFor()
+      await page.locator('.held-load').waitFor({ state: up ? 'visible' : 'detached' })
       await send('touchEnd', [])
     } else {
       await page.mouse.move(x, y)
       await page.mouse.down()
       await page.mouse.move(x + dx, y + dy, { steps: 4 })
-      await page.locator('.held-load').waitFor()
+      await page.locator('.held-load').waitFor({ state: up ? 'visible' : 'detached' })
       await page.mouse.up()
     }
     await step(12)
     assert.equal(await page.locator('.held-load').count(), 0)
   }
+  const width = (await key('水果').boundingBox()).width
+  assert.ok(width > 145)
   await drag('水果', false)
+  assert.equal(await key('水果').count(), 0)
+  assert.equal((await key('恐龙').boundingBox()).width, width)
+  await tap('下一页')
   assert.deepEqual(await items(), ['木头'])
   await drag('水果', true)
   assert.deepEqual(await items(), ['水果', '木头'])
   await key('小汽车').press('Enter')
-  for (const name of ['挖掘机', '小动物', '恐龙']) await tap(name)
+  for (const name of ['挖掘机', '小动物', '恐龙']) await pick(page, name)
   await step(28)
   const full = ['恐龙', '小动物', '挖掘机', '小汽车', '水果']
   assert.deepEqual(await items(), full)
@@ -124,7 +130,7 @@ try {
   await tap('卸下第3节挖掘机')
   assert.deepEqual(await items(), ['恐龙', '小动物', '小汽车', '水果'])
   const muted = await sounds()
-  await tap('恐龙')
+  await pick(page, '恐龙')
   await step(26)
   assert.ok(await joined())
   assert.equal(await sounds(), muted)
@@ -138,7 +144,7 @@ try {
   await yard.waitFor({ state: 'detached' })
   for (const name of ['大轮号', '大力号', '飞云号', '小吊车', '黑山号', '圣诞号', '闪电号', '雷霆号', '薄荷号', '知乐号']) {
     await tap('火车库')
-    await tap(name)
+    await pick(page, name)
     await tap('出发')
     await step(10)
     assert.ok((await dinoPixels()).green > 3500, name)
@@ -199,7 +205,7 @@ try {
   assert.deepEqual(errors, [])
   console.log(
     browser.browserType().name(),
-    '装货通过，触摸、拖动、挂接音效、静音、五节车厢、鸣笛互动、卸货、取消、十辆车和横竖屏',
+    '装货通过，横滑翻页、触摸、向上拖动、挂接音效、静音、五节车厢、鸣笛互动、卸货、取消、十辆车和横竖屏',
   )
 } finally {
   await browser.close()

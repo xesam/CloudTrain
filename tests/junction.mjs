@@ -1,5 +1,6 @@
 import { chromium, webkit } from 'playwright'
 import assert from 'node:assert/strict'
+import { pick } from './picker.mjs'
 import { animationClock } from './animation.mjs'
 
 const safari = process.argv.includes('--webkit')
@@ -85,11 +86,16 @@ try {
     [320, 568],
     [844, 390],
     [660, 420],
+    [568, 320],
+    [430, 700],
+    [390, 550],
   ]) {
     await page.setViewportSize({ width, height })
     await step(2)
+    const box = await turnout.boundingBox()
+    assert.ok(box.y >= height * 0.65 && box.height >= 51, JSON.stringify(box))
     const fits = await page
-      .locator('.train-tools button,.turnout button,.switches button')
+      .locator('.train-tools button,.turnout button,.switches button,.throttle,.whistle,.views')
       .evaluateAll((nodes) => {
         const boxes = nodes.map((n) => n.getBoundingClientRect())
         return boxes.every(
@@ -150,7 +156,7 @@ try {
     await step(113)
     if (sea) await tap('去大海')
     await tap('今天拉什么货物')
-    for (const name of ['水果', '小汽车', '挖掘机', '小动物', '恐龙']) await tap(name)
+    for (const name of ['水果', '小汽车', '挖掘机', '小动物', '恐龙']) await pick(page, name)
     await step(36)
     await tap('出发')
     await step(10)

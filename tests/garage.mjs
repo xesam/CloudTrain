@@ -1,5 +1,6 @@
 import { chromium, webkit } from 'playwright'
 import assert from 'node:assert/strict'
+import { pick } from './picker.mjs'
 import { animationClock } from './animation.mjs'
 
 const useWebKit = process.argv.includes('--webkit')
@@ -69,7 +70,29 @@ try {
   await tap('火车库')
   await panel.waitFor()
   assert.equal(await current(), '知乐号')
-  assert.equal(await panel.locator('.choices button').count(), 10)
+  const cards = panel.locator('.cards button')
+  const cardWidth = async () => (await cards.first().boundingBox()).width
+  const width = await cardWidth()
+  assert.ok(width >= 145)
+  assert.equal(await cards.count(), 4)
+  await tap('上一页')
+  assert.equal(await cards.count(), 2)
+  assert.equal(await cardWidth(), width)
+  assert.equal(await pitches(), red)
+  await tap('下一页')
+  assert.equal(await current(), '知乐号')
+  // Browse in both directions without selecting the card under the finger.
+  const first = await cards.first().boundingBox()
+  for (const dx of [-90, 90]) {
+    const x = first.x + first.width / 2, y = first.y + first.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + dx, y - 22, { steps: 5 })
+    await page.mouse.up()
+    assert.equal(await cards.first().getAttribute('aria-label'), dx < 0 ? '小吊车' : '知乐号')
+    assert.equal(await pitches(), red)
+  }
+  assert.equal(await current(), '知乐号')
   await tap('飞云号')
   await step(100)
   assert.ok(before === (await scenePixels()), 'journey moved while choosing')
@@ -85,7 +108,7 @@ try {
     await tap('火车库')
     await panel.waitFor()
     assert.equal(await current(), active)
-    await tap(name)
+    await pick(page, name)
     await step(6)
     assert.equal(await current(), name)
     const sound = await pitches()
@@ -116,7 +139,7 @@ try {
   await tap('声音')
   const original = await pitches()
   await tap('火车库')
-  await tap('黑山号')
+  await pick(page, '黑山号')
   await step(25)
   assert.ok(!(await star()))
   await tap('试鸣')
@@ -165,7 +188,7 @@ try {
   assert.match(await scene.getAttribute('aria-label'), /^知乐号/)
   assert.equal(await label('声音').getAttribute('aria-pressed'), 'false')
   assert.deepEqual(errors, [])
-  console.log(browser.browserType().name(), '火车库通过，十种车轮及汽笛、暂停、换车、静音、取消和横竖屏触控')
+  console.log(browser.browserType().name(), '火车库通过，大图翻页、十种车轮及汽笛、暂停、换车、静音、取消和横竖屏触控')
 } finally {
   await browser.close()
 }

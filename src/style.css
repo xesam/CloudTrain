@@ -288,7 +288,7 @@
     --u: min(1.94vw, 1.35vh);
   }
   .views {
-    bottom: calc(2 * var(--pad));
+    bottom: min(8%, calc(2 * var(--pad)));
   }
 }
 @media (max-width: 560px) {
@@ -316,8 +316,23 @@
     height: 17em;
   }
 }
-@media (max-width: 430px) and (orientation: portrait) {
+@media (max-width: 370px) and (orientation: portrait) {
+  .game {
+    --u: 1.64vw;
+  }
+  .views {
+    gap: 0.35em;
+    padding-inline: 0.35em;
+  }
+}
+@media (max-height: 625px) {
   .game .views {
-    bottom: calc(3.4 * var(--pad));
+    bottom: 3.5%;
+  }
+}
+@media (max-height: 430px) and (min-aspect-ratio: 8/5) {
+  .game .views {
+    left: 31%;
+    bottom: var(--pad);
   }
 }

@@ -1,5 +1,6 @@
 import { chromium, webkit } from 'playwright'
 import assert from 'node:assert/strict'
+import { pick } from './picker.mjs'
 import { animationClock } from './animation.mjs'
 
 const useWebKit = process.argv.includes('--webkit')
@@ -160,7 +161,7 @@ try {
     ['知乐号', true],
   ]) {
     await tap('火车库')
-    await tap(name)
+    await pick(page, name)
     await tap('出发')
     await step(1)
     await tap('小小机械工程师')

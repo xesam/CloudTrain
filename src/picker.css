@@ -1,0 +1,126 @@
+.picker {
+  --arrow: max(7.6em, 44px);
+  --gap: 1.45em;
+  display: grid;
+  grid-template-columns: var(--arrow) 1fr var(--arrow);
+  align-items: center;
+  column-gap: var(--gap);
+  margin: 0 1.2em;
+}
+.garage .page-arrow {
+  width: var(--arrow);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.garage .page-arrow svg {
+  width: 68%;
+  height: 68%;
+}
+.cards {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: var(--gap);
+  height: 12em;
+}
+.garage .cards button {
+  position: relative;
+  width: calc((100% - 3 * var(--gap)) / 4);
+  height: 12em;
+  flex-direction: column;
+  border-radius: 1.8em;
+  background: linear-gradient(#fff4c8, #f1b97d);
+  padding: 0.5em;
+}
+.garage .cards button canvas {
+  height: auto;
+  width: 100%;
+  pointer-events: none;
+}
+.garage .cards button[aria-pressed='true'] {
+  background: linear-gradient(#fffef0, #fff0a2);
+  border-color: #fff7ca;
+  box-shadow:
+    0 0 0 0.36em #ffbb2f,
+    0 0.4em #733224,
+    0 0 1.4em #ffc347;
+}
+.garage .cards button svg {
+  position: absolute;
+  width: 3em;
+  height: 3em;
+  right: -0.63em;
+  top: -0.72em;
+  border: 0.2em solid #fff3bc;
+  border-radius: 100%;
+  background: #278655;
+  color: white;
+  padding: 0.28em;
+}
+.yard .cards,
+.yard .cards button {
+  height: 14em;
+}
+.yard .cards button {
+  cursor: grab;
+}
+.yard .cards span {
+  font-size: 2.6em;
+  font-weight: bold;
+  line-height: 1.2;
+}
+.page-marker {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  height: 1.5em;
+  padding-top: 0.5em;
+  font: bold 2.15em Georgia, serif;
+  color: #ffecb0;
+}
+.page-marker i {
+  width: 0.53em;
+  height: 0.53em;
+  border-radius: 1em;
+  background: #542636;
+  box-shadow: 0 0.06em #ec9c56;
+}
+.page-marker i[aria-current='true'] {
+  background: #ffec99;
+  width: 1.15em;
+  box-shadow: 0 0 0.38em #ffaf51;
+}
+@media (max-aspect-ratio: 1/1) {
+  .picker {
+    --arrow: max(11.8em, 44px);
+    --gap: 2em;
+  }
+  .cards {
+    height: 42em;
+  }
+  .garage .cards button {
+    width: calc((100% - var(--gap)) / 2);
+    height: 20em;
+    border-radius: 3em;
+  }
+  .garage .cards button svg {
+    width: 5em;
+    height: 5em;
+  }
+  .yard .cards {
+    height: 48em;
+  }
+  .yard .cards button {
+    height: 23em;
+  }
+  .yard .cards span {
+    font-size: 4.1em;
+  }
+  .page-marker {
+    font-size: 3.3em;
+  }
+}

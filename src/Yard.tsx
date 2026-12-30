@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, RotateCcw, Minus, X } from 'lucide-react'
 import type { Controls } from './drive'
 import { capacity, spacing, type Vehicle } from './fleet'
@@ -6,6 +6,7 @@ import { cargoKeys, freight, payload, type Cargo } from './cargo'
 import { locomotive, wagon } from './train'
 import { roundhouse } from './Garage'
 import { box, halo, line, oval, path, tau, type Brush } from './paint'
+import { Picker } from './Picker'
 import './yard.css'
 
 export function YardButton({ open }: { open: () => void }) {
@@ -143,8 +144,6 @@ export function Yard({ state, leave }: { state: Controls; leave: () => void }) {
   }, [state])
   const [loads, setLoads] = useState(state.loads)
   const [stroke, roll] = useState(0)
-  const drag = useRef<{ id: number; x: number; y: number } | null>(null)
-  const [ghost, moveGhost] = useState<{ item: Cargo; x: number; y: number } | null>(null)
   useEffect(() => {
     const el = dialog.current!
     el.showModal()
@@ -160,25 +159,6 @@ export function Yard({ state, leave }: { state: Controls; leave: () => void }) {
     setLoads((list) => (index === undefined ? [] : list.filter((_, i) => i !== index)))
     pending.current = false
     roll(0)
-  }
-  function start(e: PointerEvent<HTMLButtonElement>) {
-    if (e.button !== 0 || drag.current) return
-    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY }
-    e.currentTarget.setPointerCapture(e.pointerId)
-  }
-  function move(e: PointerEvent<HTMLButtonElement>, item: Cargo) {
-    const p = drag.current
-    if (p?.id !== e.pointerId) return
-    if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 9) moveGhost({ item, x: e.clientX, y: e.clientY })
-  }
-  function release(e: PointerEvent<HTMLButtonElement>, item: Cargo) {
-    const p = drag.current
-    if (p?.id !== e.pointerId) return
-    drag.current = null
-    moveGhost(null)
-    // Accept taps or a generous upward drag without requiring precise alignment with the hook.
-    if (e.type === 'pointerup' && (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 16 || e.clientY < p.y - 16))
-      add(item)
   }
   return (
     <dialog
@@ -229,24 +209,19 @@ export function Yard({ state, leave }: { state: Controls; leave: () => void }) {
           <circle cx="68" cy="39" r="7" />
         </svg>
       </div>
-      <div className="freight-list" role="group" aria-label="选择货物">
-        {cargoKeys.map((item) => (
-          <button
-            key={item}
-            onPointerDown={start}
-            onPointerMove={(e) => move(e, item)}
-            onPointerUp={(e) => release(e, item)}
-            onPointerCancel={(e) => release(e, item)}
-            onLostPointerCapture={(e) => release(e, item)}
-            onClick={(e) => {
-              if (e.detail === 0) add(item)
-            }}
-          >
+      <Picker
+        label="选择货物"
+        items={cargoKeys}
+        name={(item) => freight[item].name}
+        pick={add}
+        dragPreview={(item) => <Picture item={item} />}
+        render={(item) => (
+          <>
             <Picture item={item} />
             <span>{freight[item].name}</span>
-          </button>
-        ))}
-      </div>
+          </>
+        )}
+      />
       <footer>
         <button
           className="try-whistle"
@@ -267,11 +242,6 @@ export function Yard({ state, leave }: { state: Controls; leave: () => void }) {
           出发 <ArrowRight />
         </button>
       </footer>
-      {ghost && (
-        <div className="held-load" style={{ left: ghost.x, top: ghost.y }}>
-          <Picture item={ghost.item} />
-        </div>
-      )}
     </dialog>
   )
 }

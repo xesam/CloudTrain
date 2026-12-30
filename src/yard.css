@@ -4,19 +4,15 @@
   height: auto;
 }
 .garage.yard {
-  --g: min(0.94vw, 1.2vh, 14px);
   background: linear-gradient(95deg, #73303b, #a25636, #77303c);
 }
 .yard .dock {
   aspect-ratio: 1000/350;
 }
-.formation,
-.freight-list {
+.formation {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-.formation {
   height: 10em;
   gap: 1.4em;
   background: linear-gradient(transparent 58%, #ffd381 58% 61%, transparent 61%) center/64% 100% no-repeat;
@@ -60,30 +56,6 @@
   color: #fff9d8;
   border-radius: 50%;
 }
-.freight-list {
-  gap: 1.1em;
-  padding: 0 1.2em;
-}
-.yard .freight-list button {
-  flex: 1;
-  min-width: 0;
-  flex-direction: column;
-  height: 12.2em;
-  border-radius: 1.7em;
-  padding: 0.45em 0.15em 0.6em;
-  gap: 0.15em;
-  cursor: grab;
-  background: linear-gradient(#fff8da, #ffcf82);
-}
-.yard .freight-list button canvas {
-  width: 98%;
-  height: auto;
-}
-.yard .freight-list span {
-  font-size: 2.28em;
-  font-weight: bold;
-  line-height: 1.24;
-}
 .yard .held-load {
   position: fixed;
   transform: translate(-50%, -92%) rotate(-5deg);
@@ -96,9 +68,6 @@
   opacity: 0.46;
 }
 @media (max-aspect-ratio: 1/1) {
-  .garage.yard {
-    --g: min(0.96vw, 0.82vh);
-  }
   .yard .formation {
     height: 15em;
     gap: 1.9em;
@@ -116,22 +85,6 @@
   .formation > span:before,
   .formation > button:before {
     box-shadow: 9.5em 0 #ffda8e;
-  }
-  .freight-list {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.7em;
-    padding: 0 2.4em;
-  }
-  .yard .freight-list button {
-    height: 20.5em;
-    border-radius: 3em;
-  }
-  .yard .freight-list button canvas {
-    width: 86%;
-  }
-  .yard .freight-list span {
-    font-size: 4em;
   }
   .yard .held-load {
     width: 36em;

@@ -25,7 +25,7 @@
   transform: translateY(3px);
 }
 .garage {
-  --g: min(0.94vw, 1.2vh, 14px);
+  --g: min(0.94vw, 1.13vh, 14px);
   width: calc(100 * var(--g));
   margin: auto;
   max-width: none;
@@ -142,43 +142,6 @@
 .engine-name::after {
   transform: rotate(180deg);
 }
-.choices {
-  display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 1.04em;
-  padding: 0.1em 1.1em 0;
-}
-.garage .choices button {
-  position: relative;
-  border-radius: 1.75em;
-  background: linear-gradient(#ffe9af, #f1b97d);
-  padding: 0.34em;
-  height: 9.2em;
-}
-.choices button canvas {
-  height: auto;
-  width: 100%;
-}
-.garage .choices button[aria-pressed='true'] {
-  background: linear-gradient(#fffef0, #fff0a2);
-  border-color: #fff7ca;
-  box-shadow:
-    0 0 0 0.36em #ffbb2f,
-    0 0.4em #733224,
-    0 0 1.4em #ffc347;
-}
-.garage .choices button svg {
-  position: absolute;
-  width: 2.84em;
-  height: 2.84em;
-  right: -0.63em;
-  top: -0.72em;
-  border: 0.2em solid #fff3bc;
-  border-radius: 100%;
-  background: #278655;
-  color: white;
-  padding: 0.28em;
-}
 .garage footer {
   gap: 2.6em;
   padding: 2.2em 0 1.3em;
@@ -217,7 +180,7 @@
 }
 @media (max-aspect-ratio: 1/1) {
   .garage {
-    --g: min(0.96vw, 0.85vh);
+    --g: min(0.96vw, 0.68vh);
   }
   .garage h2 {
     font-size: 5.8em;
@@ -229,18 +192,6 @@
   }
   .engine-name {
     font-size: 4.8em;
-  }
-  .choices {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 2em;
-    padding: 0 2.4em;
-  }
-  .garage .choices button {
-    height: 15em;
-  }
-  .garage .choices button svg {
-    width: 5em;
-    height: 5em;
   }
   .garage footer {
     padding: 4em 0 3em;

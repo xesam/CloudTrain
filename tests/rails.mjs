@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium, webkit } from 'playwright'
+import { pick } from './picker.mjs'
 import { animationClock } from './animation.mjs'
 
 const browser = await (process.argv.includes('--webkit') ? webkit : chromium).launch()
@@ -74,7 +75,7 @@ try {
   await tap('火车库')
   await step(12)
   await quiet()
-  await tap('闪电号')
+  await pick(page, '闪电号')
   // Let the preview and tunnel reflections fade independently of the animation clock.
   await page.waitForTimeout(1600)
   await tap('出发')

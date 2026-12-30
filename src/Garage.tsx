@@ -5,6 +5,7 @@ import { fleet, type Vehicle } from './fleet'
 import { locomotive } from './train'
 import { box, gradient, halo, line, oval, path, type Brush } from './paint'
 import './garage.css'
+import { Picker } from './Picker'
 
 // The roundhouse backdrop stays still while the engine runs on the rollers.
 export function roundhouse(c: Brush) {
@@ -226,14 +227,19 @@ export function Garage({ state, leave }: { state: Controls; leave: (v: Vehicle) 
         {selected.name}
         {selected.type === 'electric' && <small>电力机车</small>}
       </div>
-      <div className="choices" role="group" aria-label="选择火车">
-        {fleet.map((v) => (
-          <button key={v.id} aria-label={v.name} aria-pressed={selected === v} onClick={() => tryEngine(v)}>
+      <Picker
+        label="选择火车"
+        items={fleet}
+        selected={selected}
+        name={(v) => v.name}
+        pick={tryEngine}
+        render={(v) => (
+          <>
             <Thumbnail vehicle={v} />
             {selected === v && <Check />}
-          </button>
-        ))}
-      </div>
+          </>
+        )}
+      />
       <footer>
         <button className="try-whistle" aria-label="试鸣" onClick={() => tryEngine(selected)}>
           <Megaphone />

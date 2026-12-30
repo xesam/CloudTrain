@@ -1,10 +1,10 @@
 .turnout {
-  font-size: clamp(7px, var(--u), 15px);
+  font-size: clamp(7.8px, min(2vh, 3vw), 20px);
   display: flex;
   position: absolute;
-  left: 62%;
+  left: 50%;
   transform: translateX(-50%);
-  top: calc(var(--pad) - 0.65em);
+  bottom: 16.5%;
   align-items: center;
   border: 0.23em solid #602e32;
   border-radius: 5em;
@@ -108,30 +108,36 @@
   left: calc(50% - 1.365em);
   background: radial-gradient(circle at 35% 30%, #fff6c2 4%, #ff8451 18%, #ef3725 46%, #982235 76%);
 }
-@media (orientation: portrait), (max-width: 750px) {
-  .turnout {
-    left: auto;
-    transform: none;
-    right: var(--pad);
-    top: calc(var(--pad) + max(7em, 58px));
-    font-size: clamp(7px, 1.3vw, 12px);
+/* Draw attention to the grip without moving the hit targets under a finger. */
+@media (prefers-reduced-motion: no-preference) {
+  .arm::after {
+    animation: signal-grip 0.85s ease-out 2;
+  }
+  @keyframes signal-grip {
+    36% {
+      box-shadow:
+        0 0 0 0.2em #662533,
+        0 0 0 0.43em #fffabc,
+        0 0 1em 0.68em #ffb624;
+      transform: scale(1.14);
+    }
   }
 }
-@media (min-width: 660px) and (max-width: 750px) and (orientation: landscape) {
+@media (orientation: portrait) {
   .turnout {
-    right: calc(var(--pad) + 16em);
-    top: calc(var(--pad) - 0.5em);
-    font-size: 7px;
+    bottom: 19%;
+    font-size: clamp(7.8px, min(1.85vh, 2.32vw), 20px);
   }
 }
-@media (max-width: 659px) and (orientation: landscape) {
+@media (max-height: 625px) {
   .turnout {
-    right: var(--pad);
-    top: calc(var(--pad) + 58px);
+    bottom: calc(3.5% + 64px);
   }
 }
-@media (max-width: 360px) and (orientation: portrait) {
+@media (max-height: 430px) and (min-aspect-ratio: 8/5) {
   .turnout {
-    top: calc(var(--pad) + 94px);
+    left: 69%;
+    bottom: var(--pad);
+    font-size: min(1.75vw, 2.7vh);
   }
 }
