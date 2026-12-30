@@ -40,7 +40,8 @@ try {
         const r = data[i],
           g = data[i + 1],
           b = data[i + 2]
-        if (r > 165 && g < 83 && b < 92 && r > g + 120) {
+        // Exclude the lighthouse's brighter red stripes behind the plane.
+        if (r > 165 && g < 83 && b < 64 && r > g + 120) {
           red++
           sx += x
           sy += y
@@ -93,7 +94,7 @@ try {
   // Drive at the starting speed through the first tunnel, then accelerate.
   await reset()
   await click('云海远景')
-  await step(1359)
+  await step(1468)
   const cloud = await sky('cloud')
   await horn.tap()
   await step(6)
@@ -107,10 +108,10 @@ try {
   await lever.press('End')
   await step(40)
   const fast = await sky('fast')
-  await step(155) // Back inside the tunnel at the new top speed.
+  await step(211) // Back inside the tunnel at the new top speed.
   const inside = await sky('tunnel')
   assert(cloud.scarf > 400 && cloud.scarfY < cloud.y)
-  assert(second.scarfY > second.y && second.y < cloud.y - 40)
+  assert(second.scarfY > second.y && second.y < cloud.y - 40, JSON.stringify({ cloud, second, fast }))
   assert.equal(wheels.scarf, 0)
   assert(fast.scarf > 500 && fast.x > cloud.x + 35)
   assert.equal(inside.scarf, 0)

@@ -33,7 +33,7 @@ try {
           g = data[i + 1],
           b = data[i + 2]
         // The blue band on the whale's back is darker than the noon sky and greener than twilight.
-        if (g - r > 38 && g - r < 80 && b - r > 110 && b < 197) blue++
+        if (g - r > 64 && g - r < 80 && b - r > 110 && b < 197) blue++
         if (g - r > 75 && g - b > 35) green++
       }
       return { blue, green }
@@ -48,7 +48,7 @@ try {
   await click('云海远景')
   await step(630)
   await check(false, false)
-  await step(359)
+  await step(468)
   await check(true, false, 'whale-rise')
   await horn.tap()
   await step(22)
@@ -94,7 +94,7 @@ try {
   await step(2240) // Wait through the flight, island, shower, snow and next passing train.
   await check(true, false, 'whale-return')
   await lever.press('End')
-  await step(165) // Stop sampling before the next portal opens.
+  await step(193) // Stop sampling before the next portal opens.
   await check(false, false)
   assert.deepEqual(errors, [])
   console.log('Whale surfaced, replied, dived and returned. All cameras, mute, cooldown and throttle passed.')

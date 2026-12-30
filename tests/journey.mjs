@@ -49,7 +49,9 @@ try {
         const r = pixels[i],
           g = pixels[i + 1],
           b = pixels[i + 2]
-        if (x > 380 && x < 505 && y > 279 && y < 284 && b > 200 && g > 196 && r > 166) snowcap++
+        // The cab is parked on the downhill sea route. Follow its sloping roof.
+        const roof = Math.round(283 + (x - 377) * 0.17)
+        if (x > 377 && x < 481 && y >= roof && y < roof + 5 && b > 200 && g > 196 && r > 166) snowcap++
         if (y < h * 0.31 && r > 211 && g < 85 && b > 63 && b < 120) {
           red++
           redX += x
@@ -118,10 +120,10 @@ try {
   await step(20)
   assert((await scene('snow-wheels')).red < 100)
   await click('风景视角')
-  await step(100)
+  await step(55) // Catch the second ski jump.
   assert((await scene('ski')).red > 500)
   await click('云海远景')
-  await step(40)
+  await step(85)
   await scene('snow-clouds')
   await step(120)
   assert((await scene('thaw')).red < 100)

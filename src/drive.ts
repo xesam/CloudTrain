@@ -147,7 +147,10 @@ export function drive(
     const reveal = points.lookAhead * (1 - view.far - close)
     const scale = view.scale * (1 - 0.26 * reveal)
     const x = view.x + 189 * (view.scale - scale) - w * 0.14 * reveal
-    const level = rail - points.height(210) * scale
+    // In the loaded scenery view, keep the entire climb between the two controls.
+    const cab = points.height(210)
+    const tail = points.height(165 - trainLengthBehindCab)
+    const level = rail - (cab + (tail - cab) * view.overview * 0.5) * scale
     const track = visitorTrack(w, h, rail, scale, close)
     track.visibility *= clearance
     const horn = Boolean(state.horn || state.burst)
@@ -246,11 +249,15 @@ export function drive(
       c.save()
       c.globalAlpha = inside * (1 - clouds * 0.8)
       c.fillStyle = '#30245435'
-      c.fillRect(left, -rail / scale, right - left, h / scale)
+      c.fillRect(left, -level / scale, right - left, h / scale)
       c.globalAlpha = inside
       c.globalCompositeOperation = 'screen'
-      for (let i = 1 + state.loads.length; i <= capacity; i++)
+      for (let i = 1 + state.loads.length; i <= capacity; i++) {
+        c.save()
+        points.align(c, -spacing * i)
         halo(c, 164 - spacing * i, -120, 182, '#ff952b70')
+        c.restore()
+      }
       if (state.light) halo(c, 440, vehicle.lampHeight, 188, '#ffda5db5')
       halo(c, 80, -165, 88, '#ffa34d81')
       c.restore()

@@ -1,10 +1,6 @@
 import { box, fill, gradient, halo, line, oval, path, random, tau, type Brush } from './paint'
+import { circuit, entrance, tunnelLength as length } from './track'
 
-// The portals sit on bridge towers. Keep their positions in the same world
-// coordinates as the axles, even when the driver stops or changes the camera.
-const entrance = 4510
-const length = 2880
-export const circuit = 13440
 const arch = 480
 
 export function tunnelAt(distance: number) {

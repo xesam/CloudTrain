@@ -84,7 +84,7 @@ try {
   await advance(22)
   const outside = await horn()
   await throttle('End')
-  await advance(130)
+  await advance(158)
   await snap('approach')
   await advance(12)
   await snap('portal')

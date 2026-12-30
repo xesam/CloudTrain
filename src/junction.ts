@@ -1,17 +1,14 @@
 import { type Brush, box, gradient, halo, line, oval, path, tau } from './paint'
-import { circuit } from './tunnel'
+import { circuit, forkLength as length, forks, span, tunnelExit } from './track'
 import { smooth } from './weather'
 import { spacing } from './fleet'
 
-// Both switches sit at existing bridge towers. The second is beyond the tunnel.
-const forks = [1630, 9310]
-const tunnelExit = 7390
-const length = 2880
+const elevation = 336
 const nose = 452
 export type Route = 'mountain' | 'sea'
 const direction = (route: Route) => (route === 'mountain' ? -1 : 1)
 function rise(x: number) {
-  return x <= 0 || x >= length ? 0 : 67 * (1 - Math.cos((tau * x) / length))
+  return x <= 0 || x >= length ? 0 : (elevation / 2) * (1 - Math.cos((tau * x) / length))
 }
 
 export class Junctions {
@@ -74,7 +71,7 @@ export class Junctions {
     c.rotate(Math.atan2(front - back, 2 * radius))
     c.translate(-mid, 0)
   }
-  // Called once per bridge span. Each fork replaces exactly three suspension spans.
+  // Called once per bridge span. Each fork replaces whole suspension spans.
   bridge(c: Brush, x: number, depth: number, t: number) {
     const at = Math.round(this.distance + x + circuit) % circuit
     const i = at >= forks[1] ? 1 : 0
@@ -84,17 +81,18 @@ export class Junctions {
     c.translate(x, 0)
     const sign = direction(this.routes[i])
     const base = rise(dx),
-      end = rise(dx + 960)
+      end = rise(dx + span)
     c.beginPath()
     c.moveTo(0, base + 260)
-    c.bezierCurveTo(80, base - 31, 880, end - 31, 960, end + 260)
+    c.bezierCurveTo(80, base - 31, span - 80, end - 31, span, end + 260)
     c.lineWidth = 18
     c.strokeStyle = '#502635'
     c.stroke()
     if (base) {
       box(c, -12, -base + 22, 24, 2 * base, 2, '#563049')
       box(c, 3, -base + 22, 6, 2 * base, 2, '#ab5547')
-      for (const side of [-1, 1]) line(c, 0, base - 54, side * 116, -base + 26, '#563049', 10)
+      for (const brace of [-116, 116])
+        line(c, 0, base - 54, brace, 26 - rise(dx + brace), '#563049', 10)
     }
     deck(c, dx, -sign, false, t)
     deck(c, dx, sign, true, t)
@@ -129,11 +127,11 @@ function deck(c: Brush, dx: number, sign: number, active: boolean, t: number) {
   const light = sign < 0 ? '#94eaff' : '#ffcb56'
   c.lineJoin = 'round'
   c.beginPath()
-  for (let x = 0; x <= 960; x += 12) c.lineTo(x, rail(x) + 17)
+  for (let x = 0; x <= span; x += 12) c.lineTo(x, rail(x) + 17)
   c.lineWidth = 34
   c.strokeStyle = steel
   c.stroke()
-  for (let x = 0; x < 960; x += 48) {
+  for (let x = 0; x < span; x += 48) {
     const y = rail(x),
       yy = rail(x + 24)
     line(c, x, y + 28, x + 24, yy + 11, '#ab5146', 5)
@@ -142,13 +140,13 @@ function deck(c: Brush, dx: number, sign: number, active: boolean, t: number) {
   }
   for (const offset of [1, 32]) {
     c.beginPath()
-    for (let x = 0; x <= 960; x += 12) c.lineTo(x, rail(x) + offset)
+    for (let x = 0; x <= span; x += 12) c.lineTo(x, rail(x) + offset)
     c.lineWidth = offset === 1 ? 3 : 2
     c.strokeStyle = offset === 1 ? light : '#b45846'
     c.stroke()
   }
   if (active)
-    for (let x = 72; x < 960; x += 144) {
+    for (let x = 72; x < span; x += 144) {
       const y = rail(x) + 18
       const on = (1 + Math.cos((x + dx) / 96 - t * 4)) / 2
       oval(c, x, y, 8, 8, steel, '#db8b42', 2)

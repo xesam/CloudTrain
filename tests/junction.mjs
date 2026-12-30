@@ -122,7 +122,7 @@ try {
   await step(100)
   await turnout.waitFor({ state: 'detached' })
   // Run the same fully loaded train through both routes. Sample the actual
-  // rear wheels on the level approach while the cab is on the crest or dip.
+  // rear wheels and locomotive at opposite ends of the long slope.
   async function scenery() {
     return road.evaluate((el) => {
       const c = el.getContext('2d')
@@ -131,8 +131,10 @@ try {
         rabbit = 0,
         heart = 0,
         high = 0,
-        low = 0
-      for (let y = 0; y < 560; y++)
+        low = 0,
+        cabHigh = 0,
+        cabLow = 0
+      for (let y = 0; y < 565; y++)
         for (let x = 0; x < 1024; x++) {
           const i = 4 * (y * 1024 + x),
             r = pixels[i],
@@ -141,12 +143,20 @@ try {
           if (y < 170 && r > 241 && g < 92 && b > 89 && b < 120) heart++
           if (x > 244 && x < 375 && y > 216 && y < 366 && r > 205 && g < 115 && b < 102) boat++
           if (x > 446 && x < 635 && y > 156 && y < 255 && r > 170 && g < 110 && b < 105) rabbit++
-          if (x > 102 && x < 198 && r < 80 && g < 60 && b < 84) {
-            if (y >= 444 && y < 456) high++
-            if (y >= 537 && y < 550) low++
+          if (r < 80 && g < 60 && b < 84) {
+            const rear = x > 132 && x < 238
+            const cab = x > 742 && x < 878
+            if (y >= 430 && y < 444) {
+              if (rear) high++
+              if (cab) cabHigh++
+            }
+            if (y >= 546 && y < 560) {
+              if (rear) low++
+              if (cab) cabLow++
+            }
           }
         }
-      return { boat, rabbit, heart, high, low }
+      return { boat, rabbit, heart, high, low, cabHigh, cabLow }
     })
   }
   for (const sea of [false, true]) {
@@ -163,13 +173,13 @@ try {
     await selected(sea ? '去大海' : '去雪山')
     await step(14)
     await turnout.waitFor({ state: 'detached' })
-    await step(187)
+    await step(243) // Frame 381, halfway across the four spans.
     const frame = await scenery()
     assert.equal(frame.heart, 0)
     assert.ok(
       sea
-        ? frame.boat > 240 && frame.high > 100 && frame.low < 60
-        : frame.rabbit > 250 && frame.low > 100 && frame.high < 60,
+        ? frame.boat > 240 && frame.high > 100 && frame.cabLow > 100 && frame.low < 60
+        : frame.rabbit > 250 && frame.low > 100 && frame.cabHigh > 100 && frame.high < 60,
       JSON.stringify(frame),
     )
     await tap('汽笛')
@@ -185,16 +195,16 @@ try {
     // Both points retain independent settings after the train rejoins and wraps.
     await throttle.press('End')
     await page.setViewportSize({ width: 320, height: 568 })
-    await step(144)
+    await step(162)
     await selected('去大海')
     await tap('去雪山')
     await step(50)
     await turnout.waitFor({ state: 'detached' })
-    await step(108)
+    await step(120)
     await selected('去大海')
     await step(85)
     await turnout.waitFor({ state: 'detached' })
-    await step(165)
+    await step(195)
     await selected('去雪山')
   }
   assert.deepEqual(errors, [])

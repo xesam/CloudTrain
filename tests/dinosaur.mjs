@@ -107,9 +107,9 @@ try {
 
   await reset()
   await click('云海远景')
-  await step(2220)
+  await step(780) // Inside the first tunnel.
   const tunnel = await scene()
-  await step(318)
+  await step(1080) // The longer open stretch now fits the island after the flight.
   const clouds = await scene('clouds')
   await click('跟随视角')
   await step(30)

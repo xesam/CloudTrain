@@ -1,3 +1,4 @@
+import { bridgeOffset, span } from './track'
 import { destination } from './destinations'
 import type { Junctions } from './junction'
 import type { Daylight } from './day'
@@ -263,8 +264,7 @@ export function bridge(
   points: Junctions,
   t: number,
 ) {
-  const span = 960,
-    offset = -(d + 290) % span
+  const offset = -(d + bridgeOffset) % span
   const metal = '#502635',
     dark = '#342039',
     lit = '#a64439'
