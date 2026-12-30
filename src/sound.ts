@@ -8,6 +8,7 @@ export class RailwaySound {
   private noise?: AudioBuffer
   private echo?: GainNode
   private rain?: GainNode
+  private rainFilter?: BiquadFilterNode
   private rainLevel = 0
   private inside = 0
   private wheels?: Wheels
@@ -74,15 +75,42 @@ export class RailwaySound {
       const src = ctx.createBufferSource()
       src.buffer = buffer
       src.loop = true
-      const filter = ctx.createBiquadFilter()
-      filter.frequency.value = 3300
+      const filter = (this.rainFilter = ctx.createBiquadFilter())
       this.rain = ctx.createGain()
       this.rain.gain.value = 0
       src.connect(filter).connect(this.rain).connect(this.master)
       src.start()
     }
     this.rainLevel = level
+    this.rainFilter?.frequency.setTargetAtTime(1600 + 2100 * level, ctx.currentTime, 0.12)
     this.rain.gain.setTargetAtTime(level * 0.44, ctx.currentTime, 0.065)
+  }
+  thunder() {
+    const ctx = this.ctx
+    if (!ctx || !this.rain || !this.noise || this.muted) return
+    // Roll off the high end as the rumble recedes. Route it through the rain
+    // so it fades with the shower at a portal, even if the driver speeds up.
+    const t = ctx.currentTime
+    const src = ctx.createBufferSource()
+    src.buffer = this.noise
+    src.loop = true
+    src.playbackRate.setValueAtTime(0.65, t)
+    src.playbackRate.linearRampToValueAtTime(0.42, t + 2.8)
+    const low = ctx.createBiquadFilter()
+    low.frequency.setValueAtTime(340, t)
+    low.frequency.exponentialRampToValueAtTime(115, t + 2.8)
+    const high = ctx.createBiquadFilter()
+    high.type = 'highpass'
+    high.frequency.value = 52
+    const level = ctx.createGain()
+    level.gain.setValueAtTime(0, t)
+    level.gain.linearRampToValueAtTime(0.72, t + 0.22)
+    level.gain.linearRampToValueAtTime(0.36, t + 0.52)
+    level.gain.linearRampToValueAtTime(0.53, t + 0.82)
+    level.gain.exponentialRampToValueAtTime(0.001, t + 2.8)
+    src.connect(low).connect(high).connect(level).connect(this.rain)
+    src.start(t)
+    src.stop(t + 2.8)
   }
   setTunnel(inside: number) {
     if (this.inside === inside) return

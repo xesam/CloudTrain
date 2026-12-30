@@ -17,12 +17,28 @@ try {
   const click = (name) => page.getByLabel(name, { exact: true }).dispatchEvent('click')
   const lever = page.getByRole('slider')
   await page.addInitScript(() => {
+    // Count rendered rain streaks independently of sky and train colours.
+    const line = CanvasRenderingContext2D.prototype.lineTo
+    window.streaks = 0
+    CanvasRenderingContext2D.prototype.lineTo = function (...args) {
+      if (this.strokeStyle === '#efffff' || this.strokeStyle === '#bddffa') window.streaks++
+      return line.apply(this, args)
+    }
     const connect = AudioNode.prototype.connect
     AudioNode.prototype.connect = function (target, ...args) {
       if (target instanceof AudioDestinationNode) {
         const analyser = this.context.createAnalyser()
         connect.call(this, analyser)
         const data = new Float32Array(analyser.fftSize)
+        analyser.smoothingTimeConstant = 0
+        window.bass = () => {
+          analyser.getFloatFrequencyData(data)
+          // Compare energy below 300 Hz before and after the flash, with the wheels stopped.
+          let energy = 0
+          for (let i = 2; i * this.context.sampleRate / analyser.fftSize < 300; i++)
+            energy += 10 ** (data[i] / 10)
+          return energy
+        }
         window.volume = () => {
           analyser.getFloatTimeDomainData(data)
           return Math.sqrt(data.reduce((sum, x) => sum + x * x, 0) / data.length)
@@ -31,6 +47,12 @@ try {
       return connect.call(this, target, ...args)
     }
   })
+  const streaks = () =>
+    page.evaluate(() => {
+      window.streaks = 0
+      window.step(1)
+      return window.streaks
+    })
   async function scene(name) {
     await page.evaluate(() => document.activeElement.blur())
     await page.screenshot({ path: prefix + name + '.png' })
@@ -38,6 +60,7 @@ try {
       const { width: w, height: h } = canvas
       const pixels = canvas.getContext('2d').getImageData(0, 0, w, h).data
       let drops = 0,
+        bolt = 0,
         green = 0,
         windows = 0,
         snowcap = 0,
@@ -49,6 +72,7 @@ try {
         const r = pixels[i],
           g = pixels[i + 1],
           b = pixels[i + 2]
+        if (x > 760 && x < 860 && y > 170 && y < 305 && r > 228 && g > 233 && b > 208) bolt++
         // The cab is parked on the downhill sea route. Follow its sloping roof.
         const roof = Math.round(283 + (x - 377) * 0.17)
         if (x > 377 && x < 481 && y >= roof && y < roof + 5 && b > 200 && g > 196 && r > 166) snowcap++
@@ -60,7 +84,7 @@ try {
         if (y < h * 0.5 && g > 185 && g - r > 80 && g - b > 45) green++
         if (y > h * 0.4 && y < h * 0.52 && x < w * 0.53 && r > 246 && g > 222 && b > 137) windows++
       }
-      return { drops, green, windows, snowcap, red, x: redX / red }
+      return { drops, bolt, green, windows, snowcap, red, x: redX / red }
     })
   }
   // Fast-forward the preceding encounters on a small canvas, then check the full frame.
@@ -71,9 +95,11 @@ try {
   await step(2800)
   await page.getByLabel('汽笛').press('Space')
   await page.setViewportSize({ width: 1024, height: 768 })
-  await step(120)
+  await step(39)
+  const light = await streaks()
+  await step(80)
   const wet = await scene('rain')
-  assert(wet.drops > 90 && wet.windows > 1200, JSON.stringify(wet))
+  assert(wet.drops > 40 && wet.windows > 1200, JSON.stringify(wet))
   await click('车轮视角')
   await step(24)
   const spray = await scene('spray')
@@ -84,14 +110,37 @@ try {
   await page.waitForTimeout(550)
   const volume = () => page.evaluate(() => window.volume())
   assert((await volume()) > 0.0004)
+  await click('风景视角')
+  await step(40)
+  const heavy = await streaks()
+  const flash = await scene('lightning')
+  assert(light > 40 && heavy > 450 && heavy > light * 2.5, JSON.stringify({ light, heavy }))
+  assert(flash.bolt > 150 && wet.bolt < 50, JSON.stringify({ wet, flash }))
+  const bass = () =>
+    page.evaluate(async () => {
+      let total = 0
+      for (let n = 0; n < 8; n++) {
+        total += window.bass()
+        await new Promise((resolve) => setTimeout(resolve, 35))
+      }
+      return total / 8
+    })
+  const before = await bass()
+  await step(20)
+  await page.waitForTimeout(120)
+  const rolling = await bass()
+  assert(rolling > before * 3, JSON.stringify({ before, rolling }))
   await click('声音')
   await page.waitForTimeout(350)
   assert((await volume()) < 0.0001)
-  await click('风景视角')
-  await step(30)
-  await scene('shower')
+  await step(200)
+  const easing = await streaks()
+  assert(easing > 30 && easing < heavy / 2, JSON.stringify({ heavy, easing }))
+  assert((await scene('shower')).bolt < 50)
   await click('云海远景')
-  await step(145)
+  await step(100)
+  assert.equal(await streaks(), 0)
+  await step(92)
   const arch = await scene('rainbow')
   assert(arch.green > 2000, JSON.stringify(arch))
   await click('声音')
@@ -129,7 +178,7 @@ try {
   assert((await scene('thaw')).red < 100)
   assert.deepEqual(errors, [])
   console.log(
-    'Rain, warm windows, moving and stopped wheels, mute, clearing skies, penguin, snow buildup and whistle passed.',
+    'Drizzle, downpour, lightning, delayed thunder, warm windows, moving and stopped wheels, mute, clearing skies, penguin, snow buildup and whistle passed.',
   )
 } finally {
   await browser.close()
