@@ -1,4 +1,5 @@
 import { gradient, halo, line, oval, path, tau, type Brush } from './paint'
+import type { Daylight } from './day'
 import type { tunnelAt } from './tunnel'
 
 const ink = '#432945'
@@ -41,7 +42,34 @@ function greeting(c: Brush, t: number) {
   c.restore()
 }
 
-// The lower neck stays in the cloud bank while the head bends toward the cab.
+// The route scenery fades out the sky's cloud banks. Share one silhouette
+// between the local cloud and the mask, including while the dinosaur fades in.
+const crest =
+  'M-424 0 Q-421 -19 -387 -18 Q-374 -47 -337 -35 C-316 -83 -248 -75 -234 -36 Q-202 -51 -184 -24 Q-160 -35 -142 -14 C-116 -49 -61 -49 -46 -23 Q-19 -39 4 -19 C19 -63 90 -64 98 -22 Q138 -28 148 0'
+const cloud = new Path2D(
+  crest + ' Q150 24 96 24 Q72 49 13 37 Q-46 71 -117 38 Q-166 54 -206 36 Q-270 56 -317 30 Q-352 42 -379 23 Q-425 24 -424 0Z',
+)
+
+function drawCloud(c: Brush, above: Path2D, { day, night }: Daylight) {
+  if (day + night < 1) {
+    c.fillStyle = gradient(c, 0, -55, 0, 105, '#fff8cf', '#ffce91', '#ed8468')
+    c.fill(cloud)
+  }
+  if (day || night) {
+    c.save()
+    c.globalAlpha *= day + night
+    c.fillStyle = night
+      ? gradient(c, 0, -55, 0, 105, '#e6c2ef', '#928adf', '#4a4788')
+      : gradient(c, 0, -55, 0, 105, '#ffffef', '#e1efff', '#91bcdf')
+    c.fill(cloud)
+    c.restore()
+  }
+  c.clip(cloud)
+  c.translate(0, 8)
+  c.fillStyle = '#fff9e653'
+  c.fill(above)
+}
+
 function longNeck(c: Brush, t: number, call: number, depth: number) {
   const nod = Math.sin(Math.PI * smooth((call - 0.08) / 0.83))
   const green = gradient(c, -144, 0, 113, 10, '#34668c', '#46bbac', '#a0ecc0')
@@ -338,7 +366,7 @@ export class DinosaurIsland {
     }
   }
 
-  draw(c: Brush, w: number, h: number, far: number, clouds: number) {
+  draw(c: Brush, w: number, h: number, far: number, clouds: number, daylight: Daylight) {
     if (!this.visibility) return
     const t = this.age
     const lift = smooth(t / 3) * smooth((duration - t) / 2.6)
@@ -350,9 +378,18 @@ export class DinosaurIsland {
     c.lineJoin = 'round'
     c.globalAlpha = this.visibility
     c.save()
-    c.translate(w * (0.254 + 0.037 * Math.cos(0.24 * t) + 0.009 * bob), head)
+    const cloudY = h * (0.59 - 0.09 * clouds)
+    c.translate(w * (0.254 + 0.037 * Math.cos(0.24 * t) + 0.009 * bob), cloudY)
     c.scale(scale, scale)
+    c.save()
+    const above = new Path2D(crest + ' H210')
+    above.lineTo(210, -h / scale)
+    above.lineTo(-424, -h / scale)
+    c.clip(above)
+    c.translate(0, (head - cloudY) / scale)
     longNeck(c, t, this.call, Math.max(230, (h * (0.63 - 0.105 * clouds) - head) / scale))
+    c.restore()
+    drawCloud(c, above, daylight)
     c.restore()
 
     c.save()

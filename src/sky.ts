@@ -185,7 +185,7 @@ export function makeSky(
     for (let i = front ? 5 : 0; i < (front ? 8 : 5); i++) {
       if (i === 3) destination(c, w, h, t, points, night, landscape, whale.visibility)
       if (i === 3) whale.draw(c, w, h, far, clouds)
-      if (i === 4) island.draw(c, w, h, far, clouds)
+      if (i === 4) island.draw(c, w, h, far, clouds, daylight)
       const scale = unit * (0.55 + i * 0.07),
         sw = 2048 * scale
       const offset =

@@ -34,8 +34,9 @@ try {
   async function scene(name) {
     const colors = await page.locator('canvas').evaluate((canvas) => {
       const { width, height } = canvas
-      const { data } = canvas.getContext('2d').getImageData(0, 0, width, height * 0.34)
+      const { data } = canvas.getContext('2d').getImageData(0, 0, width, height * 0.63)
       let mint = 0,
+        below = 0,
         heart = 0,
         gold = 0,
         sx = 0,
@@ -46,7 +47,12 @@ try {
         const r = data[i],
           g = data[i + 1],
           b = data[i + 2]
-        if (x < width * 0.38 && g > 140 && g - r > 55 && g > b + 4) mint++
+        if (x < width * 0.38 && g > 140 && g - r > 55 && g > b + 4) {
+          if (y < height * 0.34) mint++
+          // Sample the gap under the cloud, clear of the switch lights.
+          if (x < width * 0.3 && y > height * 0.56) below++
+        }
+        if (y >= height * 0.34) continue
         if (x < width * 0.45 && r > 210 && g < 90 && b > g + 16 && b > 70) heart++
         if (x > width * 0.4 && x < width * 0.73 && r > 233 && g > 117 && g < 217 && b < 69) {
           gold++
@@ -54,7 +60,7 @@ try {
           sy += y
         }
       }
-      return { mint, heart, gold, x: sx / gold, y: sy / gold }
+      return { mint, below, heart, gold, x: sx / gold, y: sy / gold }
     })
     if (name) await page.screenshot({ path: 'dist/dino-' + name + '.png' })
     return colors
@@ -117,10 +123,18 @@ try {
   await lever.press('End')
   await step(37)
   const fast = await scene('fast')
-  await step(220)
+  // The mountain route fades out the usual cloud banks. The neck should
+  // still be visible, with no mint belly poking out below its own cloud.
+  await click('云海远景')
+  await step(22)
+  const fork = await scene('fork')
+  assert(fork.mint > 3000)
+  assert.equal(fork.below, 0)
+  await step(198)
   const clear = await scene()
   assert.equal(tunnel.mint, 0)
   assert(clouds.mint > 3000 && cruise.mint > 3500)
+  assert.equal(clouds.below, 0)
   assert(fast.gold > 1000 && fast.x > cruise.x + 30)
   assert.equal(clear.mint, 0)
   assert.deepEqual(errors, [])
