@@ -1,6 +1,6 @@
 import type { Junctions } from './junction'
 import type { Roof } from './fleet'
-import type { framing } from './camera'
+import type { Framing } from './camera'
 import type { tunnelAt } from './tunnel'
 import { gradient, halo, line, oval, path, random, tau, type Brush } from './paint'
 import { smooth } from './weather'
@@ -144,7 +144,7 @@ export class SnowCountry {
     }
   }
 
-  hills(c: Brush, w: number, h: number, d: number, { far, clouds, close }: ReturnType<typeof framing>) {
+  hills(c: Brush, w: number, h: number, d: number, { far, clouds, close }: Framing) {
     if (!this.snow) return
     const t = this.age
     const unit = Math.min(w / 1050, h / (940 + 120 * clouds))

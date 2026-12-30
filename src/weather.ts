@@ -1,7 +1,7 @@
 import type { Junctions } from './junction'
 import type { Roof } from './fleet'
 import { gradient, halo, oval, path, random, type Brush } from './paint'
-import type { framing } from './camera'
+import type { Framing } from './camera'
 import type { tunnelAt } from './tunnel'
 
 export function smooth(n: number) {
@@ -43,7 +43,7 @@ export class Weather {
     }
   }
 
-  backdrop(c: Brush, w: number, h: number, d: number, { rail, clouds }: ReturnType<typeof framing>) {
+  backdrop(c: Brush, w: number, h: number, d: number, { rail, clouds }: Framing) {
     if (this.rain) {
       c.save()
       c.globalAlpha = this.rain

@@ -160,8 +160,8 @@ try {
   // Verify that every loaded wagon has visible wheels from the rear to the cab.
   const wheels = await road.evaluate((el) => {
     const c = el.getContext('2d')
-    return [185, 307, 429, 551, 673].map((x) => {
-      const pixels = c.getImageData(x - 53, 489, 106, 14).data
+    return [134, 256, 378, 500, 622].map((x) => {
+      const pixels = c.getImageData(x - 53, 447, 106, 14).data
       let dark = 0
       for (let i = 0; i < pixels.length; i += 4) if (pixels[i] < 86 && pixels[i + 1] < 66) dark++
       return dark

@@ -144,13 +144,13 @@ try {
           if (x > 244 && x < 375 && y > 216 && y < 366 && r > 205 && g < 115 && b < 102) boat++
           if (x > 446 && x < 635 && y > 156 && y < 255 && r > 170 && g < 110 && b < 105) rabbit++
           if (r < 80 && g < 60 && b < 84) {
-            const rear = x > 132 && x < 238
-            const cab = x > 742 && x < 878
-            if (y >= 430 && y < 444) {
+            const rear = x > 101 && x < 188
+            const cab = x > 692 && x < 828
+            if (y >= 388 && y < 402) {
               if (rear) high++
               if (cab) cabHigh++
             }
-            if (y >= 546 && y < 560) {
+            if (y >= 504 && y < 518) {
               if (rear) low++
               if (cab) cabLow++
             }

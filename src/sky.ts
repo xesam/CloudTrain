@@ -4,7 +4,7 @@ import type { Junctions } from './junction'
 import type { Daylight } from './day'
 import type { SnowCountry } from './snow'
 import type { Weather } from './weather'
-import type { framing } from './camera'
+import type { Framing } from './camera'
 import type { DinosaurIsland } from './dinosaur'
 import type { FoxPilot } from './pilot'
 import type { CloudWhale } from './whale'
@@ -137,7 +137,7 @@ export function makeSky(
     h: number,
     t: number,
     d: number,
-    { close, far, clouds }: ReturnType<typeof framing>,
+    { close, far, clouds }: Framing,
     front: boolean,
   ) {
     const unit = h / 900

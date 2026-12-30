@@ -4,7 +4,7 @@ import { fleet, capacity, spacing } from './fleet'
 import { Daylight } from './day'
 import { halo, oval, random, type Brush } from './paint'
 import { bridge, makeSky } from './sky'
-import { cameraGestures, framing } from './camera'
+import { Camera, cameraGestures } from './camera'
 import { train, trainLengthBehindCab } from './train'
 import { RailwaySound } from './sound'
 import { tunnel, tunnelAt } from './tunnel'
@@ -82,11 +82,11 @@ export function drive(
   const breathe = () => state.sound.spout()
   const visitor = new Visitor()
   const reply = () => state.sound.reply()
+  const camera = new Camera()
   let frame = 0,
     previous = 0,
     time = 0,
     v = state.speed,
-    camera = state.view,
     blast = 0
   let w = 0,
     h = 0,
@@ -141,16 +141,13 @@ export function drive(
     state.sound.setTunnel(inside)
     if (!document.hidden) state.sound.roll(distance, speed, dt)
     blast = state.horn || state.burst ? 1 : Math.max(0, blast - dt * 2.3)
-    camera += (state.view - camera) * (1 - Math.exp(-dt * 6.5))
-    const view = framing(w, h, camera, state.loads.length > 0)
-    const { close, clouds, rail } = view
-    const reveal = points.lookAhead * (1 - view.far - close)
-    const scale = view.scale * (1 - 0.26 * reveal)
-    const x = view.x + 189 * (view.scale - scale) - w * 0.14 * reveal
-    // In the loaded scenery view, keep the entire climb between the two controls.
+    camera.update(state.view, dt)
+    const view = camera.frame(w, h, points.lookAhead)
+    const { close, clouds, rail, x, scale } = view
+    // In scenery view, follow both ends of the train over the crest.
     const cab = points.height(210)
     const tail = points.height(165 - trainLengthBehindCab)
-    const level = rail - (cab + (tail - cab) * view.overview * 0.5) * scale
+    const level = rail - (cab + (tail - cab) * view.scenery * 0.5) * scale
     const track = visitorTrack(w, h, rail, scale, close)
     track.visibility *= clearance
     const horn = Boolean(state.horn || state.burst)

@@ -1,22 +1,48 @@
+import { capacity, spacing } from './fleet'
+
 // Each step on the camera dial spans roughly one doubling of apparent size.
 export const clampView = (n: number) => Math.max(-1, Math.min(2, n))
 export const nearestView = (n: number) => Math.round(clampView(n))
 export const nextView = (n: number) => (nearestView(n) === 2 ? -1 : nearestView(n) + 1)
 
-export function framing(w: number, h: number, camera: number, loaded = false) {
-  const close = Math.max(0, camera - 1)
-  const far = Math.min(1, Math.max(0, 1 - camera))
-  const clouds = Math.max(0, -camera)
-  const base = Math.min(w / 1140, h / 770)
-  const nearScale = Math.min(w / 435, h / 315)
-  // Let the driver count all five wagons in scenery view. Blend back to the usual framing at either end.
-  const overview = loaded ? far * (1 - clouds) : 0
-  const scale = base * 0.42 ** far * 0.32 ** clouds * (nearScale / base) ** close * (1 - overview * 0.08)
-  const rail = h * (0.63 + far * 0.025 + close * 0.025 - clouds * 0.018)
-  const normal = w * (0.53 + far * 0.04 - close * 0.1 + clouds * 0.018) - scale * 189
-  const x = normal + (w * 0.5 + scale * 652 - normal) * overview
-  return { scale, rail, x, close, far, clouds, overview }
+const cabCenter = 189
+const trainCenter = (452 - capacity * spacing) / 2
+const sceneryScale = 0.42 * 0.92
+const cloudsScale = 0.42 * 0.32
+
+// Blend the selected views directly. Jumping from follow to clouds should not
+// swing the cab right through the scenery framing on the way to the left.
+export class Camera {
+  private close = 0
+  private far = 0
+  private clouds = 0
+
+  update(view: number, dt: number) {
+    const ease = 1 - Math.exp(-dt * 6.5)
+    this.close += (Math.max(0, view - 1) - this.close) * ease
+    this.far += (Math.min(1, Math.max(0, 1 - view)) - this.far) * ease
+    this.clouds += (Math.max(0, -view) - this.clouds) * ease
+  }
+
+  frame(w: number, h: number, lookAhead: number) {
+    const { close, far, clouds } = this
+    const scenery = far - clouds
+    const follow = 1 - far - close
+    const base = Math.min(w / 1140, h / 770)
+    const nearScale = Math.min(w / 435, h / 315)
+    const reveal = lookAhead * follow
+    const zoom = sceneryScale ** scenery * cloudsScale ** clouds * (nearScale / base) ** close
+    const scale = base * zoom * (1 - 0.26 * reveal)
+    // Place the whole train at one third in clouds and slightly left in scenery.
+    // Keep the tail clear of the whistle on the steepest climb.
+    const rail = h * (0.63 * follow + 0.655 * close + 0.6 * scenery + 0.637 * clouds)
+    const center = w * (0.53 * follow + 0.43 * close + 0.45 * scenery + clouds / 3 - 0.14 * reveal)
+    const cab = center + (cabCenter - trainCenter) * base * (sceneryScale * scenery + cloudsScale * clouds)
+    return { scale, rail, x: cab - cabCenter * scale, close, far, clouds, scenery }
+  }
 }
+
+export type Framing = ReturnType<Camera['frame']>
 
 // Listen only on the scenery. Two hands operating the horn and lever never zoom.
 export function cameraGestures(
