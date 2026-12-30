@@ -361,6 +361,78 @@ function freight(c: Brush, v: Vehicle, windows: number) {
   for (let i = 0; i < 3; i++) path(c, 'M' + (383 + i * 17) + ' -70h9l-20 20h-9Z', '#ffcc63')
 }
 
+function pantograph(c: Brush, x: number, roof: number, single: boolean, blast: number) {
+  c.save()
+  c.translate(x, roof)
+  c.lineCap = 'round'
+  for (const foot of [-30, 30]) {
+    line(c, foot, 0, foot, -12, black, 12)
+    for (const y of [-4, -9]) line(c, foot - 5, y, foot + 5, y, '#fd7551', 3)
+  }
+  box(c, -44, -16, 88, 6, 3, sun, black, 3)
+  for (const elbow of single ? [-50] : [-45, 45]) {
+    for (const [ink, width] of [[black, 9], ['#ff8849', 4]] as const) {
+      line(c, single ? 28 : 0, -16, elbow, -37, ink, width)
+      line(c, elbow, -37, 0, -61, ink, width)
+    }
+    oval(c, elbow, -37, 5.5, 5.5, sun, black, 2)
+  }
+  path(c, 'M-44 -58L-32 -66H32L44 -58L30 -60H-30Z', '#fff1b9', black, 3)
+  if (blast > 0) {
+    c.globalAlpha *= blast
+    halo(c, 0, -63, 48, '#66faff')
+    line(c, -30, -63, 30, -63, '#edffff', 6)
+  }
+  c.restore()
+}
+
+function electric(c: Brush, v: Vehicle, windows: number, blast: number) {
+  const shell = enamel(c, -195, 115, v)
+  if (v.id === 'bolt') {
+    // A swept windscreen and one trailing arm on the fast passenger engine.
+    path(c, 'M4 -87V-165Q4 -188 29 -188H288Q332 -188 366 -165L405 -140Q425 -125 425 -87Z', shell, black, 4)
+    path(c, 'M276 -182H299Q335 -182 363 -161L396 -138H330Z', iron(c, -182, 44), black, 3)
+    path(c, 'M301 -176Q340 -171 363 -149L339 -151Z', '#b7f3ff')
+    box(c, 12, -178, 265, 50, 8, '#193761')
+    for (const x of [22, 79, 136, 216]) glass(c, x, -171, 50, 35, windows)
+    path(c, 'M5 -100L128 -120L100 -99L222 -117L99 -88H66L91 -107Z', '#ffdb42', cream, 2)
+    path(c, 'M306 -127L375 -128L340 -112L400 -122L315 -90L339 -109L299 -106Z', '#ffdb42', cream, 2)
+    lettering(c, v, 248, -106)
+    pantograph(c, 128, -188, true, blast)
+  } else if (v.id === 'thunder') {
+    // Heavy six-axle freight engine with two diamond collectors.
+    path(c, 'M5 -87V-144L29 -191H395L423 -144V-87Z', shell, black, 4)
+    box(c, 24, -196, 377, 12, 6, iron(c, -196, 12), black, 3)
+    for (const x of [36, 334]) glass(c, x, -175, 58, 44, windows)
+    for (const x of [112, 182, 252]) {
+      box(c, x, -175, 64, 42, 5, '#302159', black, 2)
+      for (let y = -169; y < -134; y += 7) line(c, x + 6, y, x + 58, y, '#b193ea', 3)
+    }
+    for (const x of [8, 305]) {
+      box(c, x, -120, 112, 9, 2, '#ffad39')
+      box(c, x, -106, 112, 5, 2, sun)
+    }
+    for (const x of [112, 134, 276, 298])
+      path(c, 'M' + x + ' -124l21 14 -21 14v-9l9 -5 -9 -5Z', '#ffcc51')
+    lettering(c, v, 214, -109)
+    for (const x of [104, 324]) pantograph(c, x, -196, false, blast)
+  } else {
+    // Cream cab ends and brass-rimmed round windows on the little vintage engine.
+    box(c, 5, -192, 419, 106, 36, shell, black, 4)
+    path(c, 'M7 -137V-149Q7 -190 49 -190H378Q422 -190 422 -149V-137Z', cream)
+    for (const x of [28, 347]) glass(c, x, -175, 54, 46, windows)
+    for (const x of [133, 214, 295]) {
+      oval(c, x, -158, 24, 24, brass(c, -182, 48), black, 3)
+      oval(c, x, -158, 18, 18, gradient(c, 0, -176, 0, 36, '#252445', '#68cfe2'), black, 2)
+      if (windows) halo(c, x, -158, 25, '#ffcf68' + Math.round(255 * windows).toString(16).padStart(2, '0'))
+      line(c, x - 10, -156, x - 2, -169, cream, 4)
+    }
+    for (const y of [-113, -103]) line(c, 18, y, 405, y, sun, 4)
+    lettering(c, v, 214, -111)
+    pantograph(c, 214, -192, false, blast)
+  }
+}
+
 function crane(c: Brush, v: Vehicle, d: number, windows: number, blast: number) {
   box(c, 7, -99, 247, 17, 6, iron(c, -99, 17), black, 3)
   box(c, 8, -200, 127, 101, 10, enamel(c, -200, 101, v), black, 4)
@@ -404,11 +476,11 @@ function crane(c: Brush, v: Vehicle, d: number, windows: number, blast: number) 
 
 function loadCar(c: Brush, v: Vehicle, d: number, first: boolean, lit: number) {
   chassis(c, v, d, false)
-  if (v.type === 'freight') {
+  if (v.type === 'freight' || v.id === 'thunder') {
     box(c, 9, -179, 310, 92, 5, enamel(c, -179, 92, v), black, 4)
     for (let x = 22; x < 311; x += 17) {
-      line(c, x, -170, x, -97, '#173a77', 6)
-      line(c, x + 3, -170, x + 3, -97, '#71b8dc', 3)
+      line(c, x, -170, x, -97, v.paint[3], 6)
+      line(c, x + 3, -170, x + 3, -97, v.paint[0], 3)
     }
     for (const y of [-176, -93]) line(c, 11, y, 316, y, sun, 4)
     if (first) {
@@ -437,6 +509,7 @@ export function locomotive(c: Brush, v: Vehicle, d: number, light: boolean, wind
     else {
       chassis(c, v, d, true)
       if (v.type === 'freight') freight(c, v, windows)
+      else if (v.type === 'electric') electric(c, v, windows, blast)
       else crane(c, v, d, windows, blast)
     }
     const y = v.lampHeight
@@ -478,7 +551,7 @@ export function train(
     c.translate(-(i + 1) * spacing, 0)
     const first = i === loads.length
     if (loads[i]) wagon(c, v, distance, loads[i], blast)
-    else if (v.type === 'steam') coach(c, distance, first, windows, v)
+    else if (v.type === 'steam' || v.id === 'mint' || v.id === 'bolt') coach(c, distance, first, windows, v)
     else if (v.type === 'express') express(c, v, distance, windows, false, first)
     else loadCar(c, v, distance, first, windows)
     c.restore()

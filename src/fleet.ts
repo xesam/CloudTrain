@@ -5,7 +5,7 @@ export type Roof = [x: number, y: number, width: number]
 type Engine = {
   name: string
   number: string
-  type: 'steam' | 'freight' | 'express' | 'crane'
+  type: 'steam' | 'freight' | 'express' | 'crane' | 'electric'
   paint: string[]
   radius: number
   drivers: number[]
@@ -115,6 +115,45 @@ const engines: Record<string, Engine> = {
     coachRoof,
     acceleration: 0.85,
     pitches: [523, 784, 1046, 1569],
+  },
+  bolt: {
+    name: '闪电号',
+    number: '008',
+    type: 'electric',
+    paint: ['#a1faff', '#23c7fa', '#1063cf', '#173477'],
+    radius: 30,
+    drivers: [50, 129, 298, 377],
+    leading: [],
+    roofs: [[22, -188, 282]],
+    coachRoof,
+    acceleration: 1.45,
+    pitches: [440, 554, 880, 1319],
+  },
+  thunder: {
+    name: '雷霆号',
+    number: '009',
+    type: 'electric',
+    paint: ['#e2bfff', '#9857da', '#5c309f', '#302159'],
+    radius: 31,
+    drivers: [42, 109, 176, 252, 319, 386],
+    leading: [],
+    roofs: [[30, -196, 362]],
+    coachRoof: [12, -179, 302],
+    acceleration: 0.68,
+    pitches: [185, 233, 370, 555],
+  },
+  mint: {
+    name: '薄荷号',
+    number: '010',
+    type: 'electric',
+    paint: ['#b8ffee', '#3aceb0', '#078581', '#164c59'],
+    radius: 36,
+    drivers: [56, 144, 284, 372],
+    leading: [],
+    roofs: [[46, -192, 335]],
+    coachRoof,
+    acceleration: 0.95,
+    pitches: [330, 392, 660, 988],
   },
 }
 export const fleet = Object.entries(engines).map(([id, vehicle]) => ({

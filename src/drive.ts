@@ -98,6 +98,10 @@ export function drive(
     canvas.width = Math.round(w * dpr)
     canvas.height = Math.round(h * dpr)
   }
+  const silenceHiddenTrain = () => {
+    if (document.hidden) state.sound.stopWheels()
+  }
+  document.addEventListener('visibilitychange', silenceHiddenTrain)
   const observer = new ResizeObserver(resize)
   observer.observe(canvas)
   resize()
@@ -124,7 +128,9 @@ export function drive(
     const vehicle = state.vehicle
     time += dt
     v += Math.sign(state.speed - v) * Math.min(Math.abs(state.speed - v), dt * vehicle.acceleration)
-    state.distance += v * 390 * dt
+    // Keep the lower half of the lever precise. Full throttle covers 1.75 times the old distance.
+    const speed = v + Math.max(0, v - 0.5) * 1.5
+    state.distance += speed * 390 * dt
     const distance = state.distance
     const newBlast = Boolean(state.burst)
     const last = points.approach
@@ -133,7 +139,7 @@ export function drive(
     const trackSection = tunnelAt(distance)
     const { start, inside, openTrack, clearance } = trackSection
     state.sound.setTunnel(inside)
-    state.sound.beat(distance)
+    if (!document.hidden) state.sound.roll(distance, speed, dt)
     blast = state.horn || state.burst ? 1 : Math.max(0, blast - dt * 2.3)
     camera += (state.view - camera) * (1 - Math.exp(-dt * 6.5))
     const view = framing(w, h, camera, state.loads.length > 0)
@@ -160,11 +166,15 @@ export function drive(
       reply,
     )
     if (departed) whale.afterMeeting()
-    if (whale.update(dt, openTrack, clearance, close, newBlast, breathe)) pilot.afterWhale()
-    if (pilot.update(dt, v, trackSection, close, newBlast, swoop)) island.afterFlight()
-    if (island.update(dt, v, trackSection, close, newBlast, coo)) weather.afterIsland()
-    if (weather.update(dt, v, distance, trackSection)) winter.afterRainbow()
-    winter.update(dt, v, trackSection, newBlast)
+    // At high speed, fit each encounter into the same stretch of open track.
+    // The look-ahead checks use distance per second of scene time.
+    const sceneDt = dt * Math.max(1, speed)
+    const sceneSpeed = Math.min(1, speed)
+    if (whale.update(sceneDt, openTrack, clearance, close, newBlast, breathe)) pilot.afterWhale()
+    if (pilot.update(sceneDt, sceneSpeed, trackSection, close, newBlast, swoop)) island.afterFlight()
+    if (island.update(sceneDt, sceneSpeed, trackSection, close, newBlast, coo)) weather.afterIsland()
+    if (weather.update(sceneDt, sceneSpeed, distance, trackSection)) winter.afterRainbow()
+    winter.update(sceneDt, sceneSpeed, trackSection, newBlast)
     state.sound.setRain(weather.rain)
     daylight.update(time, newBlast, inside)
     state.burst = 0
@@ -172,8 +182,9 @@ export function drive(
     shiftY = level - rail
     unit = scale
     engineStart = x - trainLengthBehindCab * scale - 10
-    const margin = Math.max(0, (48 - 226 * scale) / 2)
-    engineTop = rail - 226 * scale - margin
+    const height = vehicle.type === 'electric' ? 264 : 226
+    const margin = Math.max(0, (48 - height * scale) / 2)
+    engineTop = rail - height * scale - margin
     engineEnd = x + 452 * scale + 10
     engineBottom = rail + margin
     const left = -x / scale,
@@ -263,6 +274,7 @@ export function drive(
   frame = requestAnimationFrame(draw)
   return () => {
     detach()
+    document.removeEventListener('visibilitychange', silenceHiddenTrain)
     observer.disconnect()
     cancelAnimationFrame(frame)
     state.sound.dispose()

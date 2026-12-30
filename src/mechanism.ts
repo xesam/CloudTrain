@@ -167,7 +167,8 @@ const layouts = {
   pair: { centers: [290, 710], radius: 132 },
 }
 export function wheelLayout(v: Vehicle) {
-  return v.type === 'steam' || v.type === 'freight' ? layouts[v.type] : layouts.pair
+  if (v.type === 'steam') return layouts.steam
+  return v.drivers.length === 6 ? layouts.freight : layouts.pair
 }
 function bogie(c: Brush, v: Vehicle, angle: number) {
   const { centers, radius: r } = wheelLayout(v)

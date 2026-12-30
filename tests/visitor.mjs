@@ -78,7 +78,7 @@ try {
   // An encounter must not follow the driver into a tunnel, even at full speed.
   await reset()
   await page.getByRole('slider').press('End')
-  await step(238)
+  await step(150)
   await horn.press('Space')
   await step(12)
   assert.equal(await voices(), 4)

@@ -69,7 +69,7 @@ try {
   await tap('火车库')
   await panel.waitFor()
   assert.equal(await current(), '知乐号')
-  assert.equal(await panel.locator('.choices button').count(), 7)
+  assert.equal(await panel.locator('.choices button').count(), 10)
   await tap('飞云号')
   await step(100)
   assert.ok(before === (await scenePixels()), 'journey moved while choosing')
@@ -81,7 +81,7 @@ try {
   const seen = new Set(),
     heard = new Set()
   let active = '知乐号'
-  for (const name of ['大轮号', '大力号', '飞云号', '小吊车', '黑山号', '圣诞号', '知乐号']) {
+  for (const name of ['大轮号', '大力号', '飞云号', '小吊车', '黑山号', '圣诞号', '闪电号', '雷霆号', '薄荷号', '知乐号']) {
     await tap('火车库')
     await panel.waitFor()
     assert.equal(await current(), active)
@@ -111,8 +111,8 @@ try {
     assert.equal(await pitches(), sound)
     active = name
   }
-  assert.equal(seen.size, 7)
-  assert.equal(heard.size, 7)
+  assert.equal(seen.size, 10)
+  assert.equal(heard.size, 10)
   await tap('声音')
   const original = await pitches()
   await tap('火车库')
@@ -165,7 +165,7 @@ try {
   assert.match(await scene.getAttribute('aria-label'), /^知乐号/)
   assert.equal(await label('声音').getAttribute('aria-pressed'), 'false')
   assert.deepEqual(errors, [])
-  console.log(browser.browserType().name(), '火车库通过，七种车轮及汽笛、暂停、换车、静音、取消和横竖屏触控')
+  console.log(browser.browserType().name(), '火车库通过，十种车轮及汽笛、暂停、换车、静音、取消和横竖屏触控')
 } finally {
   await browser.close()
 }

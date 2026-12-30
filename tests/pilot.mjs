@@ -107,7 +107,7 @@ try {
   await lever.press('End')
   await step(40)
   const fast = await sky('fast')
-  await step(288)
+  await step(155) // Back inside the tunnel at the new top speed.
   const inside = await sky('tunnel')
   assert(cloud.scarf > 400 && cloud.scarfY < cloud.y)
   assert(second.scarfY > second.y && second.y < cloud.y - 40)

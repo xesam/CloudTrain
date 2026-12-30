@@ -126,6 +126,11 @@
   color: #ffdb85;
   margin-right: 0.6em;
 }
+.engine-name small {
+  margin-left: 0.9em;
+  font-size: 0.62em;
+  color: #ffdf95;
+}
 .engine-name::before,
 .engine-name::after {
   content: '';
@@ -139,7 +144,7 @@
 }
 .choices {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 1.04em;
   padding: 0.1em 1.1em 0;
 }
@@ -226,7 +231,7 @@
     font-size: 4.8em;
   }
   .choices {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2em;
     padding: 0 2.4em;
   }

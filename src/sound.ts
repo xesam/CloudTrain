@@ -10,7 +10,7 @@ export class RailwaySound {
   private rain?: GainNode
   private rainLevel = 0
   private inside = 0
-  private lastBeat = 0
+  private wheels?: Wheels
   private held = false
   muted = false
   enable() {
@@ -91,6 +91,7 @@ export class RailwaySound {
   }
   mute(off: boolean) {
     this.muted = off
+    if (off) this.stopWheels()
     if (this.ctx) this.master?.gain.setTargetAtTime(off ? 0 : 0.38, this.ctx.currentTime, 0.025)
   }
   private tune(vehicle: Vehicle) {
@@ -217,16 +218,84 @@ export class RailwaySound {
     src.start(t)
     src.stop(t + seconds)
   }
-  beat(d: number) {
-    const beat = Math.floor(d / 66)
-    if (beat === this.lastBeat) return
-    this.lastBeat = beat
-    if (!this.ctx || this.muted || this.ctx.state !== 'running') return
-    const t = this.ctx.currentTime
-    this.puff(t, 320, 0.53, 0.145)
-    this.puff(t + 0.015, beat % 2 ? 930 : 720, 0.13, 0.28)
+  roll(distance: number, speed: number, dt: number) {
+    if (!this.ctx || !this.master || !this.noise || this.muted) return
+    if (!speed && !this.wheels) return
+    this.wheels ??= new Wheels(this.ctx, this.master, this.noise)
+    this.wheels.roll(distance, speed, dt)
+  }
+  stopWheels() {
+    this.wheels?.roll(0, 0, 0)
   }
   dispose() {
     void this.ctx?.close()
+  }
+}
+
+// Two axles cross each rail joint in quick succession. Bake the short impacts
+// once, so higher speeds only need a buffer source per wheel strike.
+function impact(ctx: AudioContext, trailing: boolean) {
+  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.24), ctx.sampleRate)
+  const samples = buffer.getChannelData(0)
+  let low = 0, mid = 0
+  const pitch = trailing ? 1.13 : 1
+  for (let i = 0; i < samples.length; i++) {
+    const t = i / ctx.sampleRate
+    const noise = Math.random() * 2 - 1
+    low += (noise - low) * 0.044
+    mid += (noise - mid) * 0.32
+    const a = t * Math.PI * 2 * pitch
+    const thump = (1.7 * low + 0.22 * Math.sin(a * 116)) * Math.exp(-t * 37)
+    const click = (mid - low) * Math.exp(-t * 106)
+    const ring = (0.086 * Math.sin(a * 487) + 0.048 * Math.sin(a * 1237)) * Math.exp(-t * 28)
+    const strike = trailing ? 0.48 * thump + 0.76 * click + ring : thump + 0.44 * click + 0.56 * ring
+    samples[i] = Math.min(1, t * 1100) * strike
+  }
+  return buffer
+}
+
+class Wheels {
+  private hits: AudioBuffer[]
+  private rumble: GainNode
+  private filter: BiquadFilterNode
+  private level: GainNode
+  private speed = 0
+
+  constructor(private ctx: AudioContext, master: GainNode, noise: AudioBuffer) {
+    this.hits = [impact(ctx, false), impact(ctx, true)]
+    this.level = ctx.createGain()
+    this.level.gain.value = 0
+    this.level.connect(master)
+    this.rumble = ctx.createGain()
+    this.rumble.gain.value = 0
+    this.filter = ctx.createBiquadFilter()
+    this.filter.type = 'lowpass'
+    this.filter.frequency.value = 145
+    const bed = ctx.createBufferSource()
+    bed.buffer = noise
+    bed.loop = true
+    bed.connect(this.filter).connect(this.rumble).connect(this.level)
+    bed.start()
+  }
+
+  roll(distance: number, speed: number, dt: number) {
+    const now = this.ctx.currentTime
+    if (speed !== this.speed) {
+      this.speed = speed
+      this.filter.frequency.setTargetAtTime(145 + 240 * speed, now, 0.04)
+      this.rumble.gain.setTargetAtTime(0.07 + speed * 0.09, now, 0.04)
+      this.level.gain.setTargetAtTime(Math.min(0.72, Math.sqrt(speed) * 0.74), now, 0.018)
+    }
+    if (!speed || this.ctx.state !== 'running') return
+    // Interpolate within the frame for even timing, including at 20 fps.
+    const phase = distance % 144
+    const axle = phase < 46 ? 0 : 1
+    const since = (phase - axle * 46) / (390 * speed)
+    if (since >= dt) return
+    const hit = this.ctx.createBufferSource()
+    hit.buffer = this.hits[axle]
+    hit.playbackRate.value = 0.97 + Math.random() * 0.06
+    hit.connect(this.level)
+    hit.start(now + dt - since)
   }
 }

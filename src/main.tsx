@@ -21,6 +21,7 @@ function Game() {
   function open(name: Panel) {
     if (state.horn || state.paused) return
     state.paused = true
+    state.sound.stopWheels()
     state.sound.setRain(0)
     state.sound.setTunnel(0)
     show(name)

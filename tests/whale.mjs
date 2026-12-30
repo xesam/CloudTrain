@@ -94,7 +94,7 @@ try {
   await step(2240) // Wait through the flight, island, shower, snow and next passing train.
   await check(true, false, 'whale-return')
   await lever.press('End')
-  await step(245)
+  await step(165) // Stop sampling before the next portal opens.
   await check(false, false)
   assert.deepEqual(errors, [])
   console.log('Whale surfaced, replied, dived and returned. All cameras, mute, cooldown and throttle passed.')

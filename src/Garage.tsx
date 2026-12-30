@@ -94,6 +94,10 @@ function Thumbnail({ vehicle }: { vehicle: Vehicle }) {
     c.save()
     c.translate(19, 244)
     line(c, -15, 4, 456, 4, '#67303a', 10)
+    if (vehicle.type === 'electric') {
+      c.translate(21, 0)
+      c.scale(0.905, 0.905)
+    }
     locomotive(c, vehicle, 53, false, 0, 0)
     c.restore()
   }, [vehicle])
@@ -220,6 +224,7 @@ export function Garage({ state, leave }: { state: Controls; leave: (v: Vehicle) 
       <div className="engine-name" aria-live="polite">
         <span>{selected.number}</span>
         {selected.name}
+        {selected.type === 'electric' && <small>电力机车</small>}
       </div>
       <div className="choices" role="group" aria-label="选择火车">
         {fleet.map((v) => (
