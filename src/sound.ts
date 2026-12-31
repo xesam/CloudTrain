@@ -9,6 +9,8 @@ export class RailwaySound {
   private echo?: GainNode
   private rain?: GainNode
   private rainFilter?: BiquadFilterNode
+  private falls?: GainNode
+  private fallsLevel = 0
   private rainLevel = 0
   private inside = 0
   private wheels?: Wheels
@@ -87,6 +89,24 @@ export class RailwaySound {
     this.rainLevel = level
     this.rainFilter?.frequency.setTargetAtTime(1600 + 2100 * level, ctx.currentTime, 0.12)
     this.rain.gain.setTargetAtTime(level * 0.44, ctx.currentTime, 0.065)
+  }
+  waterfall(level: number) {
+    const ctx = this.ctx
+    if (!ctx || !this.noise || !this.master || level === this.fallsLevel) return
+    if (!this.falls) {
+      const source = ctx.createBufferSource()
+      source.buffer = this.noise
+      source.loop = true
+      const filter = ctx.createBiquadFilter()
+      filter.type = 'lowpass'
+      filter.frequency.value = 1680
+      this.falls = ctx.createGain()
+      this.falls.gain.value = 0
+      source.connect(filter).connect(this.falls).connect(this.master)
+      source.start()
+    }
+    this.fallsLevel = level
+    this.falls.gain.setTargetAtTime(level * 0.23, ctx.currentTime, 0.1)
   }
   cowbell() {
     const ctx = this.ctx
@@ -315,6 +335,7 @@ export class RailwaySound {
     this.wheels.roll(speed, dt)
   }
   stopWheels() {
+    this.waterfall(0)
     this.diesel(false, 0)
     this.wheels?.roll(0, 0)
   }

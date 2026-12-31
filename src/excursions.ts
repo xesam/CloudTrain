@@ -1,3 +1,4 @@
+import { fjord } from './fjord'
 import { andes } from './andes'
 import { savanna } from './savanna'
 import { canal } from './canal'
@@ -16,6 +17,7 @@ export const excursions = {
   荷兰海边: canal,
   东非草原: savanna,
   安第斯高原: andes,
+  挪威峡湾: fjord,
 }
 export type Place = keyof typeof excursions
 export interface Landscape {
@@ -29,6 +31,8 @@ export interface Scene {
   c: Brush
   w: number
   d: number
+  // The sky and running water move during the descent. Dockside events begin on the flat.
+  clock: number
   t: number
   wave: number
   night: number
@@ -73,7 +77,7 @@ export class Excursion {
     day.sky(c, w, 640, time, view.clouds)
     day.constellation(c, w, 800, time)
     const wave = smooth(this.age / 0.24) * smooth((2.3 - this.age) / 0.5)
-    const frame = (this.frame = { c, w, d, t: this.time, night: day.night, wave, view })
+    const frame = (this.frame = { c, w, d, clock: time, t: this.time, night: day.night, wave, view })
     c.save()
     landscape.background(frame)
     c.restore()

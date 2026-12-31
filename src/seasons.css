@@ -206,3 +206,20 @@
     font-size: 11px;
   }
 }
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) {
+  .stations .trees button {
+    width: 23%;
+  }
+}
+@media (max-height: 280px) {
+  .stations p {
+    display: none;
+  }
+  .stations .trees strong {
+    font-size: 10px;
+    line-height: 1.1;
+  }
+  .stations .trees canvas {
+    aspect-ratio: 1.65;
+  }
+}

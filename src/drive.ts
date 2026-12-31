@@ -16,7 +16,7 @@ import { train, trainLengthBehindCab } from './train'
 import { RailwaySound } from './sound'
 import { tunnel, tunnelAt, tunnelLight } from './tunnel'
 import { SnowCountry } from './snow'
-import { rainCurtain, splashes, Weather } from './weather'
+import { rainCurtain, smooth, splashes, Weather } from './weather'
 import { DinosaurIsland } from './dinosaur'
 import { FoxPilot } from './pilot'
 import { CloudWhale } from './whale'
@@ -161,6 +161,8 @@ export function drive(
     const start = points.viaTunnel ? points.tunnelStart : trackSection.start
     const inside = points.viaTunnel ? tunnelLight(start) : trackSection.inside
     state.sound.setTunnel(inside)
+    const falls = points.excursion === '挪威峡湾' ? smooth(1 - Math.abs(points.scenicAt - 4020) / 3900) : 0
+    state.sound.waterfall(document.hidden ? 0 : falls * (1 - 0.94 * inside))
     if (!document.hidden) {
       state.sound.roll(speed, dt)
       state.sound.diesel(vehicle.type === 'diesel', v)
