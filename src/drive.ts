@@ -158,7 +158,7 @@ export function drive(
     const branchView = points.branchView
     const trackSection = tunnelAt(loop)
     const { openTrack, clearance } = trackSection
-    const start = points.viaTunnel ? riverSlope - points.branchAt : trackSection.start
+    const start = points.viaTunnel ? points.tunnelStart : trackSection.start
     const inside = points.viaTunnel ? tunnelLight(start) : trackSection.inside
     state.sound.setTunnel(inside)
     if (!document.hidden) {

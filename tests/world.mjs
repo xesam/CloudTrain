@@ -3,7 +3,10 @@ import { chromium, webkit } from 'playwright'
 import { animationClock } from './animation.mjs'
 import { pick } from './picker.mjs'
 
-const trips = [['阿尔卑斯山', '齿轨登山列车', '牛奶罐车']]
+const trips = [
+  ['阿尔卑斯山', '齿轨登山列车', '牛奶罐车'],
+  ['长城脚下', '春风号', '稻草'],
+]
 const browser = await (process.argv.includes('--webkit') ? webkit : chromium).launch()
 try {
   for (const [place, engine, load] of trips) {

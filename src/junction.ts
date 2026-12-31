@@ -56,6 +56,10 @@ export class Junctions {
   get viaTunnel() {
     return this.onBranch && viaTunnel(this.station)
   }
+  // The middle nine spans are level on every tunnel branch.
+  get tunnelStart() {
+    return (this.excursion === '长城脚下' ? 5 * span : riverSlope) - this.branchAt
+  }
   get scenicAt() {
     return this.branchAt - tunnelLength
   }
