@@ -8,6 +8,7 @@ const trips = [
   ['长城脚下', '春风号', '稻草'],
   ['荷兰海边', '森林小火车', '小帆船'],
   ['东非草原', '知乐号', '小动物'],
+  ['安第斯高原', '春风号', '鲜花'],
 ]
 const browser = await (process.argv.includes('--webkit') ? webkit : chromium).launch()
 try {

@@ -1,3 +1,4 @@
+import { andes } from './andes'
 import { savanna } from './savanna'
 import { canal } from './canal'
 import { wall } from './wall'
@@ -9,7 +10,13 @@ import type { RailwaySound } from './sound'
 import { smooth } from './weather'
 import { riverSlope } from './track'
 
-export const excursions = { 阿尔卑斯山: alps, 长城脚下: wall, 荷兰海边: canal, 东非草原: savanna }
+export const excursions = {
+  阿尔卑斯山: alps,
+  长城脚下: wall,
+  荷兰海边: canal,
+  东非草原: savanna,
+  安第斯高原: andes,
+}
 export type Place = keyof typeof excursions
 export interface Landscape {
   caption: string
