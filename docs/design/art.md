@@ -1,6 +1,6 @@
 # 云间列车 · 美术风格
 
-[文档索引](../README.md) · [第一季旅行手记](../seasons/season-01/README.md) · [第二季旅程计划](../seasons/season-02/README.md)
+[文档索引](../README.md) · [第一季旅行手记](../seasons/season-01/README.md) · [第二季旅行手记](../seasons/season-02/README.md)
 
 《云间列车》采用**复古童话绘本**的视觉风格，以**梦幻、浪漫、童趣**为核心情感基调。
 

@@ -10,6 +10,12 @@
 
 ![知乐号驶过悬索桥](docs/assets/season-01/images/知乐号.jpg)
 
+## 第二季 · 知乐开火车看世界
+
+[看 91 秒有声短片《回家的路》](docs/assets/season-02/videos/回家的路.mp4) · [翻看十趟旅程](docs/seasons/season-02/README.md#十趟旅程) · [读爸爸写给知乐的信](docs/seasons/season-02/README.md#回家的路)
+
+从江南的第一场春雨，到挪威峡湾的汽笛回声，第二季十趟旅程已全部通车。打开左上角的小地图，挑一张喜欢的画，点「出发」。想在石桥边过四季，点地图旁的银杏叶。
+
 ## 第二季首站 · 烟雨江南
 
 [看 22 秒静音试玩，从云上开到小河边再回来](docs/assets/season-02/videos/烟雨江南.mp4)
@@ -393,6 +399,6 @@ python3 -m http.server 8080 --directory dist
 
 [第一季 · 知乐的旅行手记](docs/seasons/season-01/README.md) · [雪山与海边的相遇](docs/seasons/season-01/README.md#前方岔路口) · [后续路线](docs/seasons/season-01/README.md#后续路线) · [隐藏彩蛋](docs/seasons/season-01/README.md#隐藏彩蛋) · [结语](docs/seasons/season-01/README.md#结语下一站等你来取名)
 
-[第二季 · 知乐开火车看世界](docs/seasons/season-02/README.md) · [小河边的红风车](docs/seasons/season-02/README.md#小河边的红风车) · [银杏树的一年](docs/seasons/season-02/README.md#银杏树的一年) · [山和它的倒影](docs/seasons/season-02/README.md#山和它的倒影) · [风把船帆吹起来了](docs/seasons/season-02/README.md#风把船帆吹起来了) · [十趟旅程](docs/seasons/season-02/README.md#先修哪一段路)
+[第二季 · 知乐开火车看世界](docs/seasons/season-02/README.md) · [小河边的红风车](docs/seasons/season-02/README.md#小河边的红风车) · [银杏树的一年](docs/seasons/season-02/README.md#银杏树的一年) · [山和它的倒影](docs/seasons/season-02/README.md#山和它的倒影) · [风把船帆吹起来了](docs/seasons/season-02/README.md#风把船帆吹起来了) · [十趟旅程](docs/seasons/season-02/README.md#十趟旅程) · [回家的路](docs/seasons/season-02/README.md#回家的路)
 
 [文档索引与维护约定](docs/README.md) · [美术风格](docs/design/art.md)
