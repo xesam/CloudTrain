@@ -14,8 +14,13 @@ try {
     const buffers = new Set()
     let frame = 0
     window.strikes = []
+    window.energy = []
     AudioBufferSourceNode.prototype.start = function (...args) {
       if (!this.loop) {
+        if (!buffers.has(this.buffer)) {
+          const samples = this.buffer.getChannelData(0)
+          window.energy.push(samples.reduce((sum, x) => sum + x * x, 0))
+        }
         buffers.add(this.buffer)
         window.strikes.push([frame, [...buffers].indexOf(this.buffer)])
       }
@@ -56,20 +61,30 @@ try {
   await page.waitForFunction(() => window.running(), null, { polling: 50, timeout: 5000 })
   await step(120)
   const cruise = await hits()
-  assert.equal(cruise.length, 14)
-  // Short and long gaps alternate as the two axles pass each joint.
-  for (let i = 1; i < cruise.length; i++) {
-    const [frame, buffer] = cruise[i]
-    assert.equal(buffer, i % 2)
-    const gap = frame - cruise[i - 1][0]
-    assert.ok(Math.abs(gap - (i % 2 ? 11 : 5)) <= 1)
+  // The second strike is quieter and arrives a quarter of the way through
+  // the pair. Allow one 50 ms animation tick of rounding at either speed.
+  function checkPairs(strikes, minPeriod, maxPeriod = minPeriod) {
+    for (let i = 1; i < strikes.length; i++) {
+      const [frame, buffer] = strikes[i]
+      const [previous, lastBuffer] = strikes[i - 1]
+      assert.equal(buffer, 1 - lastBuffer)
+      const gap = (frame - previous) * 50
+      const fraction = buffer ? 0.25 : 0.75
+      assert.ok(gap >= minPeriod * fraction - 50 && gap <= maxPeriod * fraction + 50, String(gap))
+    }
   }
+  assert.equal(cruise.length, 13)
+  checkPairs(cruise, 960)
+  const [lead, trailing] = await page.evaluate(() => window.energy)
+  assert.ok(trailing > 0 && trailing < lead)
   await lever.press('End')
   await step(20)
-  await hits()
+  const accelerating = await hits()
   await step(80)
   const fast = await hits()
-  assert.ok(fast.length >= 37 && fast.length <= 39)
+  assert.ok(fast.length >= 15 && fast.length <= 16)
+  checkPairs(fast, 514)
+  checkPairs([cruise.at(-1), ...accelerating, fast[0]], 514, 960)
   await page.waitForTimeout(250)
   assert.ok((await page.evaluate(() => window.peak())) > 0.001)
   await tap('火车库')
@@ -80,7 +95,7 @@ try {
   await page.waitForTimeout(1600)
   await tap('出发')
   await step(20)
-  assert.ok((await hits()).length >= 9)
+  assert.ok((await hits()).length >= 3)
   await tap('声音')
   await step(42)
   await quiet()

@@ -140,7 +140,7 @@ export function drive(
     const trackSection = tunnelAt(distance)
     const { start, inside, openTrack, clearance } = trackSection
     state.sound.setTunnel(inside)
-    if (!document.hidden) state.sound.roll(distance, speed, dt)
+    if (!document.hidden) state.sound.roll(speed, dt)
     blast = state.horn || state.burst ? 1 : Math.max(0, blast - dt * 2.3)
     camera.update(state.view, dt)
     const view = camera.frame(w, h, points.lookAhead)
