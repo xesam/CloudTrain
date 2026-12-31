@@ -6,6 +6,7 @@ import { pick } from './picker.mjs'
 const trips = [
   ['阿尔卑斯山', '齿轨登山列车', '牛奶罐车'],
   ['长城脚下', '春风号', '稻草'],
+  ['荷兰海边', '森林小火车', '小帆船'],
 ]
 const browser = await (process.argv.includes('--webkit') ? webkit : chromium).launch()
 try {
