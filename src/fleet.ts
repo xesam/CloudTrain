@@ -187,6 +187,19 @@ const engines: Record<string, Engine> = {
     acceleration: 0.72,
     pitches: [349, 523, 698, 1047],
   },
+  rack: {
+    name: '齿轨登山列车',
+    number: '013',
+    type: 'electric',
+    paint: ['#ffac84', '#f23d36', '#b01e36', '#732339'],
+    radius: 32,
+    drivers: [48, 118, 307, 377],
+    leading: [],
+    roofs: [[14, -196, 394]],
+    coachRoof,
+    acceleration: 0.72,
+    pitches: [327, 490, 654, 980],
+  },
 }
 export const fleet = Object.entries(engines).map(([id, vehicle]) => ({
   ...vehicle,

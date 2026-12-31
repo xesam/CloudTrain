@@ -88,6 +88,26 @@ export class RailwaySound {
     this.rainFilter?.frequency.setTargetAtTime(1600 + 2100 * level, ctx.currentTime, 0.12)
     this.rain.gain.setTargetAtTime(level * 0.44, ctx.currentTime, 0.065)
   }
+  cowbell() {
+    const ctx = this.ctx
+    if (!ctx || this.muted || !this.master) return
+    const t = ctx.currentTime
+    for (const [hz, level] of [
+      [542, 0.071],
+      [827, 0.041],
+      [1417, 0.025],
+      [2210, 0.012],
+    ]) {
+      const tone = ctx.createOscillator(),
+        amp = ctx.createGain()
+      tone.frequency.value = hz
+      amp.gain.setValueAtTime(level, t)
+      amp.gain.exponentialRampToValueAtTime(0.0001, t + 0.76)
+      tone.connect(amp).connect(this.master)
+      tone.start(t)
+      tone.stop(t + 0.78)
+    }
+  }
   row() {
     if (!this.ctx || this.muted || document.hidden) return
     this.puff(this.ctx.currentTime, 640, 0.094, 0.36)

@@ -1,4 +1,5 @@
 import { useRef, useReducer, type PointerEvent } from 'react'
+import { Ticket } from './Stations'
 import type { Controls } from './drive'
 import './turnout.css'
 
@@ -138,6 +139,8 @@ export function Turnout({ state, index }: { state: Controls; index: number }) {
           <NileSign />
         ) : to && exit && state.points.destination === '富士山' ? (
           <FujiSign />
+        ) : to && exit && state.points.destination !== '江南' ? (
+          <Ticket place={state.points.destination} season={state.almanac.season} />
         ) : (
           <Destination right={to} exit={exit} />
         )}

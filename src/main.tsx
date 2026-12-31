@@ -48,13 +48,15 @@ function Game() {
         ref={canvas}
         aria-label={
           vehicle.name +
-          (state.points.onNile
-            ? '驶过尼罗河畔'
-            : state.points.onLake
-              ? '驶过富士山下的湖'
-              : state.points.onRiver
-                ? '驶过烟雨江南'
-                : '穿行在落日云海间')
+          (state.points.excursion
+            ? '驶过' + state.points.excursion
+            : state.points.onNile
+              ? '驶过尼罗河畔'
+              : state.points.onLake
+                ? '驶过富士山下的湖'
+                : state.points.onRiver
+                  ? '驶过烟雨江南'
+                  : '穿行在落日云海间')
         }
       />
       <h1>

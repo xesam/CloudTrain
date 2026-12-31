@@ -1,3 +1,5 @@
+import { rackRail } from './rack'
+import { Excursion } from './excursions'
 import { Nile } from './nile'
 import { Lake } from './fuji'
 import { riverHeight, riverSlope } from './track'
@@ -76,6 +78,7 @@ export function drive(
 ) {
   const c = canvas.getContext('2d', { alpha: false })!
   const { points } = state
+  const excursion = new Excursion()
   const nile = new Nile()
   const lake = new Lake(state.sound)
   const river = new Jiangnan(state.sound)
@@ -224,6 +227,21 @@ export function drive(
       visitor.draw(c, track, loop, cloudTime)
     }
     if (points.onRiver) river.draw(c, w, h, points.branchAt, time, daylight, view, branchView)
+    if (points.excursion)
+      excursion.draw(
+        points.excursion,
+        c,
+        w,
+        h,
+        points.scenicAt,
+        time,
+        branchView,
+        daylight,
+        view,
+        dt,
+        newBlast,
+        state.sound,
+      )
     if (points.onNile) nile.draw(c, w, h, points.scenicAt, time, branchView, daylight, view, dt, newBlast)
     if (points.onLake) lake.draw(c, w, h, points.scenicAt, time, branchView, daylight, view, dt, newBlast)
     rainCurtain(c, w, h, time, distance, v, rain, false)
@@ -231,6 +249,13 @@ export function drive(
     c.translate(x, level)
     c.scale(scale, scale)
     bridge(c, distance, left, right, (h - level) / scale, points, time)
+    if (vehicle.id === 'rack' && points.excursion === '阿尔卑斯山') {
+      c.save()
+      c.globalAlpha = branchView
+      c.translate(211, 0)
+      rackRail(c, distance, left - 211, right - 211, (x) => points.height(x + 211))
+      c.restore()
+    }
     if (!points.onRiver) {
       const floor = points.viaTunnel ? riverHeight(riverSlope) : 0
       c.save()
@@ -322,6 +347,7 @@ export function drive(
             .padStart(2, '0'),
       )
     c.restore()
+    if (points.excursion) excursion.foreground(c, h, branchView)
     if (points.onNile) nile.foreground(c, w, h, points.scenicAt, time, view, branchView, daylight.night)
     if (points.onLake) lake.foreground(c, w, h, points.scenicAt, time, view, branchView, daylight.night)
     if (points.onRiver)

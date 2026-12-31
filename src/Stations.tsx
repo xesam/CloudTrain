@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, X } from 'lucide-react'
+import { excursions, type Place } from './excursions'
 import { postcard } from './jiangnan'
 import { nileCard } from './nile'
 import { summitCard } from './fuji'
@@ -21,7 +22,7 @@ export function StationButton({ open }: { open: () => void }) {
     </button>
   )
 }
-function Ticket({ place, season }: { place: Station; season: Season }) {
+export function Ticket({ place, season }: { place: Station; season: Season }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const c = ref.current!.getContext('2d')!
@@ -30,6 +31,11 @@ function Ticket({ place, season }: { place: Station; season: Season }) {
     if (place === '富士山') return summitCard(c)
     c.save()
     c.scale(2, 2)
+    if (place !== '云海') {
+      excursions[place].card(c)
+      c.restore()
+      return
+    }
     c.fillStyle = gradient(c, 0, 0, 0, 200, '#71549c', '#ff9471', '#ffe798')
     c.fillRect(0, 0, 200, 240)
     halo(c, 136, 88, 78, '#fff4a3')
@@ -52,7 +58,17 @@ function Ticket({ place, season }: { place: Station; season: Season }) {
   }, [place, season])
   return <canvas ref={ref} width={400} height={480} aria-hidden="true" />
 }
-const captions = { 云海: '沿环线直行', 江南: '石桥与银杏', 富士山: '雪顶与倒影', 尼罗河: '金字塔与白帆' }
+const captions: Record<Station, string> = {
+  云海: '沿环线直行',
+  江南: '石桥与银杏',
+  富士山: '雪顶与倒影',
+  尼罗河: '金字塔与白帆',
+  ...(Object.fromEntries(Object.entries(excursions).map(([name, place]) => [name, place.caption])) as Record<
+    Place,
+    string
+  >),
+}
+const places: Station[] = Object.keys(captions) as Station[]
 export function Stations({ state, leave }: { state: Controls; leave: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const { points } = state
@@ -82,7 +98,7 @@ export function Stations({ state, leave }: { state: Controls; leave: () => void 
         {points.connecting ? '离开江南' : points.onBranch ? '下一圈' : '第三处岔路'} · 到了路口还可以拨红球
       </p>
       <div className="trees" role="group" aria-label="目的地">
-        {(['云海', '江南', '富士山', '尼罗河'] as const).map((place) =>
+        {places.map((place) =>
           points.connecting && place === '江南' ? null : (
             <button
               key={place}

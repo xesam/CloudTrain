@@ -146,7 +146,7 @@ try {
   assert.deepEqual(await items(), [])
   await page.keyboard.press('Escape')
   await yard.waitFor({ state: 'detached' })
-  for (const name of ['大轮号', '大力号', '飞云号', '小吊车', '黑山号', '圣诞号', '闪电号', '雷霆号', '薄荷号', '春风号', '森林小火车', '知乐号']) {
+  for (const name of ['大轮号', '大力号', '飞云号', '小吊车', '黑山号', '圣诞号', '闪电号', '雷霆号', '薄荷号', '春风号', '森林小火车', '齿轨登山列车', '知乐号']) {
     await tap('火车库')
     await pick(page, name)
     await tap('出发')
@@ -209,7 +209,7 @@ try {
   assert.deepEqual(errors, [])
   console.log(
     browser.browserType().name(),
-    '装货通过，横滑翻页、触摸、向上拖动、挂接音效、静音、五节车厢、鸣笛互动、卸货、取消、十二辆车和横竖屏',
+    '装货通过，横滑翻页、触摸、向上拖动、挂接音效、静音、五节车厢、鸣笛互动、卸货、取消、十三辆车和横竖屏',
   )
 } finally {
   await browser.close()

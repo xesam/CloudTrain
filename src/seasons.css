@@ -157,3 +157,52 @@
     --g: min(0.94vw, 1.28vh);
   }
 }
+.stations .trees {
+  flex-wrap: wrap;
+}
+.stations .trees button {
+  width: 18%;
+}
+.stations .trees strong {
+  font-size: max(2.48em, 13px);
+}
+@media (max-aspect-ratio: 4/5) {
+  .stations .trees button {
+    width: 31%;
+  }
+}
+.stations .trees canvas {
+  aspect-ratio: 1.13;
+  object-fit: cover;
+}
+.stations .trees button {
+  min-width: 0;
+}
+.stations .trees span {
+  font-size: max(1.6em, 10px);
+}
+@media (max-height: 540px), (max-aspect-ratio: 4/5) {
+  .stations .trees {
+    margin: 1.5em auto;
+    gap: 1.2em;
+  }
+  .stations .trees span {
+    display: none;
+  }
+  .stations .trees canvas {
+    aspect-ratio: 1.5;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .stations .trees canvas {
+    aspect-ratio: 1.12;
+  }
+}
+@media (max-height: 400px) {
+  .garage.stations {
+    --g: min(0.92vw, 1.19vh);
+  }
+  .stations .trees strong {
+    font-size: 11px;
+  }
+}

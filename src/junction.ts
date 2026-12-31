@@ -12,6 +12,7 @@ import {
   riverHeight,
 } from './track'
 import { smooth } from './weather'
+import type { Place } from './excursions'
 import { spacing } from './fleet'
 
 const elevation = 336
@@ -22,8 +23,8 @@ function rise(x: number) {
   return x <= 0 || x >= length ? 0 : (elevation / 2) * (1 - Math.cos((tau * x) / length))
 }
 
-export type Station = '云海' | '江南' | '富士山' | '尼罗河'
-export const viaTunnel = (station: Station) => station === '富士山' || station === '尼罗河'
+export type Station = Place | '云海' | '江南' | '富士山' | '尼罗河'
+export const viaTunnel = (station: Station) => station !== '云海' && station !== '江南'
 
 export class Junctions {
   private routes: Route[] = ['mountain', 'sea']
@@ -47,6 +48,10 @@ export class Junctions {
   }
   get onNile() {
     return this.onBranch && this.station === '尼罗河'
+  }
+  get excursion() {
+    const s = this.station
+    return this.onBranch && s !== '江南' && s !== '云海' && s !== '富士山' && s !== '尼罗河' ? s : undefined
   }
   get viaTunnel() {
     return this.onBranch && viaTunnel(this.station)

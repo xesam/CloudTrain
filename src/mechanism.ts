@@ -1,4 +1,5 @@
 import { box, gradient, halo, line, oval, path, tau, type Brush } from './paint'
+import { pinion, rackRail } from './rack'
 import { crank, locomotive, wheel } from './train'
 import type { Vehicle } from './fleet'
 
@@ -188,6 +189,14 @@ function bogie(c: Brush, v: Vehicle, angle: number) {
   }
   box(c, first - 44, 202, 2 * (500 - first) + 88, 45, 15, paint, ink, 6)
   for (const x of centers) bolt(c, x, 355 - r, 34)
+  if (v.id === 'rack') {
+    c.save()
+    c.translate(500, 355)
+    c.scale(2.45, 2.45)
+    rackRail(c, angle * v.radius, -171, 171, () => 0)
+    pinion(c, angle * v.radius)
+    c.restore()
+  }
   return { x: first, y: 355 - r }
 }
 function sparkle(c: Brush, x: number, y: number, r: number) {

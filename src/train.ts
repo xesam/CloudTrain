@@ -1,3 +1,4 @@
+import { pinion } from './rack'
 import type { Junctions } from './junction'
 import { payload, type Cargo } from './cargo'
 import { capacity, spacing, fleet, type Vehicle } from './fleet'
@@ -448,7 +449,16 @@ function pantograph(c: Brush, x: number, roof: number, single: boolean, blast: n
 
 function electric(c: Brush, v: Vehicle, windows: number, blast: number) {
   const shell = enamel(c, -195, 115, v)
-  if (v.id === 'bolt') {
+  if (v.id === 'rack') {
+    box(c, 6, -191, 418, 105, 15, shell, black, 4)
+    box(c, 9, -185, 412, 61, 10, cream)
+    for (const x of [21, 87, 153, 219, 285, 351]) glass(c, x, -177, 53, 45, windows)
+    box(c, 9, -197, 411, 14, 7, iron(c, -197, 14), black, 3)
+    for (const x of [21, 266]) line(c, x, -106, x + 137, -106, sun, 4)
+    path(c, 'M62 -94L87 -122L106 -102L119 -116L139 -94Z', cream)
+    lettering(c, v, 215, -106)
+    pantograph(c, 214, -196, false, blast)
+  } else if (v.id === 'bolt') {
     // A swept windscreen and one trailing arm on the fast passenger engine.
     path(c, 'M4 -87V-165Q4 -188 29 -188H288Q332 -188 366 -165L405 -140Q425 -125 425 -87Z', shell, black, 4)
     path(c, 'M276 -182H299Q335 -182 363 -161L396 -138H330Z', iron(c, -182, 44), black, 3)
@@ -472,8 +482,7 @@ function electric(c: Brush, v: Vehicle, windows: number, blast: number) {
       box(c, x, -120, 112, 9, 2, '#ffad39')
       box(c, x, -106, 112, 5, 2, sun)
     }
-    for (const x of [112, 134, 276, 298])
-      path(c, 'M' + x + ' -124l21 14 -21 14v-9l9 -5 -9 -5Z', '#ffcc51')
+    for (const x of [112, 134, 276, 298]) path(c, 'M' + x + ' -124l21 14 -21 14v-9l9 -5 -9 -5Z', '#ffcc51')
     lettering(c, v, 214, -109)
     for (const x of [104, 324]) pantograph(c, x, -196, false, blast)
   } else {
@@ -581,6 +590,12 @@ export function locomotive(
       else if (v.type === 'electric') electric(c, v, windows, blast)
       else crane(c, v, d, windows, blast)
     }
+    if (v.id === 'rack') {
+      c.save()
+      c.translate(211, 0)
+      pinion(c, d)
+      c.restore()
+    }
     const y = v.lampHeight
     lamp(c, light, 428, y)
     if (blast > 0) {
@@ -624,7 +639,13 @@ export function train(
       const butterfly = points.onRiver && loads[i] === 'flowers'
       const flight = Math.max(0, 1 - Math.abs(points.branchAt - 8600) / 800)
       wagon(c, v, distance, loads[i], butterfly ? flight : blast, time + i)
-    } else if (v.type === 'steam' || v.type === 'diesel' || v.id === 'mint' || v.id === 'bolt')
+    } else if (
+      v.type === 'steam' ||
+      v.type === 'diesel' ||
+      v.id === 'mint' ||
+      v.id === 'bolt' ||
+      v.id === 'rack'
+    )
       coach(c, distance, first, windows, v)
     else if (v.type === 'express') express(c, v, distance, windows, false, first)
     else loadCar(c, v, distance, first, windows)

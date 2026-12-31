@@ -23,7 +23,10 @@
   border-radius: 50%;
   background: #653137;
 }
-.place svg {
+.place :is(svg, canvas) {
+  aspect-ratio: 1;
+  object-fit: cover;
+  height: auto;
   width: 100%;
   border-radius: 50%;
   overflow: hidden;
@@ -34,7 +37,7 @@
   background: linear-gradient(#ffffcd, #ffcf51);
   box-shadow: 0 0 1em #ffdc67;
 }
-.place[aria-pressed='true'] svg {
+.place[aria-pressed='true'] :is(svg, canvas) {
   filter: none;
 }
 .place[aria-pressed='true']::after {

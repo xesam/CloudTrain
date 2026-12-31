@@ -11,6 +11,7 @@ export const freight = {
   flowers: { name: '鲜花', roof: [38, -200, 254] },
   straw: { name: '稻草', roof: [45, -190, 240] },
   sailboat: { name: '小帆船', roof: [51, -204, 218] },
+  milk: { name: '牛奶罐车', roof: [127, -218, 78] },
 } satisfies Record<string, { name: string; roof: Roof }>
 export type Cargo = keyof typeof freight
 export const cargoKeys = Object.keys(freight) as Cargo[]
@@ -368,7 +369,27 @@ function sailboat(c: Brush, blast: number, time: number) {
   }
   for (const x of [77, 245]) box(c, x - 6, -164, 12, 58, 4, '#ffd47a', ink, 3)
 }
-const drawLoad = { sailboat, straw, logs, fruit, car, digger, animals, dino, flowers }
+function milk(c: Brush, blast: number, time: number) {
+  const steel = gradient(c, 0, -200, 0, 112, '#829abe', '#fffef5', '#cfe5ee', '#8596b7', '#d5f6ff')
+  for (const x of [68, 257]) box(c, x - 23, -116, 46, 32, 5, '#426398', ink, 3)
+  box(c, 139, -212, 52, 22, 4, steel, ink, 3)
+  box(c, 126, -219, 78, 10, 4, '#2872a6', ink, 3)
+  box(c, 18, -200, 294, 108, 52, steel, ink, 4)
+  c.save()
+  c.beginPath()
+  c.roundRect(21, -197, 288, 102, 50)
+  c.clip()
+  const x = ((time * 92) % 440) - 46
+  path(c, 'M22 -144Q93 -160 169 -142T310 -144V-120Q240 -105 168 -121T21 -119Z', '#2576ac')
+  line(c, x, -105, x + 45, -193, '#ffffff99', 18)
+  line(c, x + 20, -105, x + 65, -193, '#ffffff99', 5)
+  c.restore()
+  for (const x of [79, 241]) box(c, x, -200, 11, 108, 4, steel, ink, 2)
+  oval(c, 165, -145, 43, 43, '#1c75ad', cream, 4)
+  path(c, 'M165 -177C162 -164 143 -152 143 -137A22 22 0 0 0 187 -137C187 -152 168 -164 165 -177Z', cream)
+  oval(c, 157, -135, 4 + blast, 6, '#80d1ef')
+}
+const drawLoad = { milk, sailboat, straw, logs, fruit, car, digger, animals, dino, flowers }
 export function payload(c: Brush, key: Cargo, blast: number, time = 0) {
   c.save()
   c.lineCap = 'round'
