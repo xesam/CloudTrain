@@ -1,3 +1,9 @@
+import { lotus, shelter, mist, fallingLeaves, windowLeaf, rainbow } from './riverbank'
+import { SnowCountry } from './snow'
+import type { Almanac, Season } from './almanac'
+import type { RailwaySound } from './sound'
+import type { Junctions } from './junction'
+import type { Vehicle } from './fleet'
 import type { Daylight } from './day'
 import type { Framing } from './camera'
 import { box, fill, gradient, halo, line, oval, path, random, tau, type Brush } from './paint'
@@ -9,7 +15,7 @@ const ink = '#46283c',
 const shore = 300
 const tileWidth = 1536
 
-function house(c: Brush, x: number, size: number, upstairs: boolean) {
+function house(c: Brush, x: number, size: number, upstairs: boolean, season: Season) {
   c.save()
   c.translate(x, shore - 8)
   c.scale(size, size)
@@ -37,23 +43,58 @@ function house(c: Brush, x: number, size: number, upstairs: boolean) {
     )
     for (let i = -5; i <= 5; i++) line(c, i * 6 + 6, -73, i * 10, -48, '#aca1ae75', 1.6)
     path(c, 'M-37 -80 Q1 -75 46 -80 L41 -73 H-32Z', '#352842')
+    if (season === '冬天')
+      path(
+        c,
+        'M-69 -54Q-36 -52 -30 -80L33 -80Q41 -49 68 -55Q49 -36 13 -49Q-25 -39 -69 -54',
+        gradient(c, 0, -77, 0, 32, '#fffdf6', '#e4f4ff', '#c5d9ff'),
+      )
     c.translate(0, -50)
   }
   c.restore()
 }
 
-function tree(c: Brush, x: number, y: number, s: number, kind: 'willow' | 'peach' | 'ginkgo') {
+function tree(
+  c: Brush,
+  x: number,
+  y: number,
+  s: number,
+  kind: 'willow' | 'peach' | 'ginkgo',
+  season: Season = '春天',
+) {
   const rand = random(Math.round(x * 177))
   const colors =
-    kind === 'peach'
-      ? ['#ac5663', '#e58186', '#ffb197', '#ffe0b7']
-      : kind === 'willow'
-        ? ['#24565a', '#3e7d66', '#86ad61', '#c4cd68']
-        : ['#52754b', '#8aaa47', '#c4d452', '#ffdd6c']
+    season === '秋天'
+      ? ['#b35131', '#e38721', '#ffc833', '#fff492']
+      : season === '夏天'
+        ? ['#165950', '#218564', '#62ba60', '#d1ea83']
+        : kind === 'peach'
+          ? ['#ac5663', '#e58186', '#ffb197', '#ffe0b7']
+          : kind === 'willow'
+            ? ['#24565a', '#3e7d66', '#86ad61', '#c4cd68']
+            : ['#52754b', '#8aaa47', '#c4d452', '#ffdd6c']
   c.save()
   c.translate(x, y)
   c.scale(s, s)
   path(c, 'M-12 1Q3 -15 -7 -57L-27 -89L-3 -69L9 -106L4 -62L30 -78Q0 -52 10 1Z', '#67404a')
+  if (season === '冬天') {
+    for (const sign of [-1, 1]) {
+      c.save()
+      c.scale(sign, 1)
+      for (let i = 0; i < 4; i++) {
+        const end = 48 - i * 12,
+          y = -74 - i * 20
+        line(c, 0, -39 - i * 11, end, y, '#553342', 5)
+        line(c, end, y, end - 2, y - 15, '#553342', 2)
+        line(c, end * 0.65, y + 10, end + 8, y + 8, '#553342', 3)
+        oval(c, end * 0.81, y + 5, 13, 4, '#f5fcff')
+        oval(c, end, y - 14, 7, 3, '#fffdf2')
+      }
+      c.restore()
+    }
+    c.restore()
+    return
+  }
   for (let i = 0; i < 50; i++) {
     const a = rand() * tau,
       r = Math.sqrt(rand())
@@ -84,7 +125,7 @@ function tree(c: Brush, x: number, y: number, s: number, kind: 'willow' | 'peach
 }
 
 // Draw the roof tiles and leaves once. The reflected bank is sampled in shifting strips.
-function village() {
+function village(season: Season) {
   const tile = document.createElement('canvas')
   tile.width = tileWidth * 2
   tile.height = shore * 2
@@ -92,11 +133,11 @@ function village() {
   c.scale(2, 2)
   const rand = random(31)
   for (let i = 0; i < 36; i++) oval(c, rand() * tileWidth, 285, 50, 20 + rand() * 45, '#596e6b')
-  for (let i = 0; i < 17; i++) house(c, 42 + i * 90, 0.54 + rand() * 0.3, rand() > 0.4)
-  for (const x of [78, 465, 818, 1275]) tree(c, x, 291, 0.9, 'peach')
+  for (let i = 0; i < 17; i++) house(c, 42 + i * 90, 0.54 + rand() * 0.3, rand() > 0.4, season)
+  for (const x of [78, 465, 818, 1275]) tree(c, x, 291, 0.9, 'peach', season)
   for (const x of [196, 290, 378, 639, 732, 963, 1064, 1152, 1430])
-    house(c, x, 0.81 + rand() * 0.2, x % 3 !== 0)
-  for (const x of [96, 544, 893, 1343]) tree(c, x, shore, 0.77 + rand() * 0.35, 'willow')
+    house(c, x, 0.81 + rand() * 0.2, x % 3 !== 0, season)
+  for (const x of [96, 544, 893, 1343]) tree(c, x, shore, 0.77 + rand() * 0.35, 'willow', season)
   for (let i = 0; i < 2; i++)
     for (let x = -i * 15; x < tileWidth; x += 32)
       box(c, x, 288 + 6 * i, 32, 6, 1, i ? '#735054' : '#bd846a', '#704557', 1)
@@ -150,7 +191,7 @@ function valley(c: Brush, w: number, d: number) {
   }
 }
 
-function stoneBridge(c: Brush) {
+function stoneBridge(c: Brush, season: Season) {
   path(
     c,
     'M-161 0 Q0 -212 161 0 H86 A86 79 0 0 0 -86 0Z',
@@ -176,18 +217,25 @@ function stoneBridge(c: Brush) {
   c.beginPath()
   c.moveTo(-157, -16)
   c.quadraticCurveTo(0, -218, 157, -16)
-  c.strokeStyle = '#774450'
-  c.lineWidth = 4
+  c.strokeStyle = season === '冬天' ? '#fffef2' : '#774450'
+  c.lineWidth = season === '冬天' ? 10 : 4
   c.stroke()
 }
 
-function pier(c: Brush, t: number, rain: number) {
-  tree(c, -188, 0, 1.16, 'ginkgo')
+function pier(c: Brush, t: number, rain: number, season: Season) {
+  tree(c, -188, 0, 1.16, 'ginkgo', season)
   for (const x of [-249, -197, -146]) {
     box(c, x, -15, 8, 36, 2, ink)
     line(c, x, -8, x + 8, -8, gold, 3)
   }
   box(c, -270, -3, 151, 12, 2, '#a86042', ink, 3)
+  if (season === '秋天' && rain < 0.08) {
+    for (const x of [-175, -144]) {
+      oval(c, x, -9, 16, 6, '#bf6434', ink, 1.8)
+      oval(c, x, -12, 16, 5, gold, ink, 1)
+      for (let j = 0; j < 10; j++) oval(c, x + 11 * Math.cos(j * 2), -14 + 3 * Math.sin(j), 2, 1.5, '#fff292')
+    }
+  }
   const u = -222 + 11 * Math.sin(t * 0.55)
   path(c, `M${u - 8} -3 l5 -25 h7 l7 25Z`, '#db4e44', ink, 2)
   oval(c, u, -30, 7, 8, '#ffcb96', ink, 2)
@@ -294,8 +342,49 @@ export class Jiangnan {
   private spin = 0
   private stroke = 0
   rain = 0
-  update(d: number, dt: number, blast: boolean, row: () => void) {
-    this.rain = 0.46 * smooth((d - 830) / 1800) * smooth((7550 - d) / 2200)
+  readonly winter = new SnowCountry()
+  private fog = 0
+  private summerRain = 0
+  private clearing = 0
+  private leafAge = 0
+  private drift = 0
+  private season: Season = '春天'
+  constructor(private readonly sound: RailwaySound) {}
+
+  update(
+    { riverAt: d, riverView: opacity }: Junctions,
+    dt: number,
+    blast: boolean,
+    book: Almanac,
+    speed: number,
+  ) {
+    if (this.season !== book.season) this.bank = undefined
+    this.season = book.season
+    const summer = book.season === '夏天'
+    const winter = book.season === '冬天'
+    const natural = book.sky === '自然'
+    const shower = smooth((d - 830) / 1800) * smooth((7550 - d) / 2200)
+    const strength = summer ? 0.95 : book.season === '秋天' ? 0.32 : 0.46
+    this.rain = book.sky === '下雨' ? strength : natural && !winter ? strength * shower : 0
+    this.fog = book.sky === '起雾' ? 1 : natural && winter ? smooth((5300 - d) / 2700) : 0
+    const snow =
+      book.sky === '下雪' ? 1 : natural && winter ? smooth((d - 3400) / 2100) * smooth((10500 - d) / 1700) : 0
+    this.winter.river(dt, snow * opacity, blast)
+    if (summer && this.rain > 0.3 && opacity > 0.8) {
+      if (this.clearing) this.summerRain = 0
+      const before = this.summerRain
+      this.summerRain += dt
+      if (before < 1.6 && this.summerRain >= 1.6) this.sound.thunder()
+      this.clearing = 0
+    } else if (!summer || d < 0 || this.fog) {
+      this.clearing = this.summerRain = 0
+    } else if (this.summerRain) this.clearing += dt
+    if (book.season !== '秋天' || d < 3200) {
+      this.leafAge = this.drift = 0
+    } else {
+      this.leafAge += dt
+      if (this.leafAge > 2.4 && (speed > 0.57 || this.drift)) this.drift += (120 + 540 * speed) * dt
+    }
     if (d < 0) this.takeoff = 0
     else if (this.takeoff || (d > 400 && blast)) this.takeoff += dt
     this.emergence = d < 2900 ? 0 : Math.min(1, this.emergence + dt / 2.2)
@@ -306,8 +395,11 @@ export class Jiangnan {
     this.stroke += dt
     if (this.stroke > tau / 2.8) {
       this.stroke -= tau / 2.8
-      if (d > 2000 && d < 8800) row()
+      if (d > 2000 && d < 8800) this.sound.row()
     }
+  }
+  cab(c: Brush, vehicle: Vehicle) {
+    if (this.leafAge && this.drift < 2800) windowLeaf(c, vehicle, this.leafAge, this.drift)
   }
   draw(
     target: Brush,
@@ -343,7 +435,8 @@ export class Jiangnan {
     valley(c, w, d)
     c.fillStyle = gradient(c, 0, shore, 0, 500, '#ffd396', '#78b6ae', '#428b90', '#305a72', '#273350')
     c.fillRect(0, shore, w + 1, 501)
-    const bank = (this.bank ??= village())
+    if (this.season === '夏天') rainbow(c, w, smooth(this.clearing / 2.8) * smooth((11 - this.clearing) / 3))
+    const bank = (this.bank ??= village(this.season))
     const town = smooth((d - 1150) / 2000) * smooth((10500 - d) / 2000)
     const bridgeX = w * 0.64 + (4600 - d) * 0.19
     c.save()
@@ -372,11 +465,11 @@ export class Jiangnan {
     c.save()
     c.scale(1, -0.8)
     c.globalAlpha = 0.38 * town
-    stoneBridge(c)
+    stoneBridge(c, this.season)
     c.restore()
     c.globalAlpha = town
-    stoneBridge(c)
-    pier(c, t, this.rain)
+    stoneBridge(c, this.season)
+    pier(c, t, this.rain, this.season)
     c.restore()
     c.save()
     c.globalAlpha = night * 0.51
@@ -413,6 +506,18 @@ export class Jiangnan {
       oval(c, x, 239, 6, 9, gold, ink, 1.5)
     }
     c.globalAlpha = 1
+    mist(c, w, t, this.fog)
+    if (this.season === '秋天') fallingLeaves(c, w, d, t)
+    if (this.season === '夏天') {
+      for (let i = Math.floor((d * 0.14) / 138); i * 138 < w + d * 0.14 + 50; i++) {
+        const x = i * 138 - d * 0.14
+        lotus(c, x, 331 + 8 * Math.sin(i * 7), 0.7, t, i % 3 === 0)
+      }
+      c.save()
+      c.translate(w * 0.22, 393)
+      shelter(c, t, this.summerRain ? smooth(this.clearing / 1.45) : 1)
+      c.restore()
+    }
     const rand = random(187)
     for (let i = 0; i < 230; i++) {
       const y = shore + rand() * 450
@@ -425,7 +530,7 @@ export class Jiangnan {
         c.globalAlpha = 1
       }
     }
-    if (d < 3600) {
+    if (d < 3600 && this.season !== '夏天' && this.season !== '冬天') {
       c.save()
       const lift = Math.max(smooth((d - 1110) / 1700), smooth(this.takeoff / 1.8))
       c.translate(w * (0.13 + d / 3500 + 0.14 * this.takeoff), 345 - 190 * lift + 9 * Math.sin(t * 2))
@@ -463,18 +568,51 @@ export class Jiangnan {
 }
 
 // Rushes, wildflowers and points of reflected light along the near bank.
-export function riverside(c: Brush, w: number, h: number, d: number, t: number, opacity: number) {
+export function riverside(
+  c: Brush,
+  w: number,
+  h: number,
+  d: number,
+  t: number,
+  opacity: number,
+  season: Season,
+) {
   if (!opacity) return
   c.save()
   c.globalAlpha = opacity
   c.scale(h / 800, h / 800)
+  if (season === '夏天') {
+    for (let i = Math.floor((d * 0.51) / 89); i * 89 < (w * 800) / h + d * 0.51 + 80; i++) {
+      const x = i * 89 - d * 0.51
+      lotus(c, x, 733 + 26 * Math.sin(i * 2), 1.67, t, i % 3 === 1)
+    }
+    c.restore()
+    return
+  }
   const rand = random(71)
   for (let i = 0; i < 48; i++) {
     const x = i * 41,
       y = 730 + 32 * Math.sin(i * 0.64) + rand() * 60
     for (let u = x - ((d * 0.51) % 1968) - 1968; u < (w * 800) / h + 80; u += 1968) {
       if (u < -80) continue
-      oval(c, u, y, 62, 65, i % 2 ? '#18394b' : '#23505a')
+      oval(
+        c,
+        u,
+        y,
+        62,
+        65,
+        season === '冬天' ? '#607797' : season === '秋天' ? '#85433d' : i % 2 ? '#18394b' : '#23505a',
+      )
+      if (season === '冬天') {
+        oval(c, u, y - 40, 60, 23, '#b7d2e5')
+        oval(c, u, y - 48, 61, 22, '#fffef1')
+        for (const k of [-1, 1]) {
+          line(c, u, y - 56, u + k * 12, y - 88, '#754c44', 3)
+          oval(c, u + k * 12, y - 88, 5, 5, '#db433d', ink, 1)
+          oval(c, u + k * 12, y - 91, 5, 2, ivory)
+        }
+        continue
+      }
       for (let j = 0; j < 5; j++) {
         const a = u + Math.cos(i * j) * 29,
           b = y - 54 + 16 * Math.sin(j * 13 + i)
@@ -482,6 +620,39 @@ export function riverside(c: Brush, w: number, h: number, d: number, t: number, 
         oval(c, a + Math.sin(t + j) * 6, b, 4, 4, j % 2 ? '#ff9b81' : '#ffdb7e')
       }
     }
+  }
+  c.restore()
+}
+
+// Use the same riverside landmarks on the four illustrated tickets.
+export function postcard(c: Brush, season: Season) {
+  const sky = { 春天: '#ff95ab', 夏天: '#45c7de', 秋天: '#fa8259', 冬天: '#6574ac' }[season]
+  c.save()
+  c.scale(2, 2)
+  c.fillStyle = gradient(c, 0, 0, 0, 176, sky, '#fff4c3')
+  c.fillRect(0, 0, 200, 240)
+  halo(c, 153, 51, 60, '#ffffaaaf')
+  oval(c, 153, 51, 23, 23, '#fff7c7')
+  c.translate(0, -124)
+  valley(c, 200, 112)
+  house(c, 167, 0.68, true, season)
+  c.fillStyle = gradient(c, 0, shore, 0, 70, '#ffdf93', '#60b9a7', '#46759a')
+  c.fillRect(0, shore, 200, 70)
+  tree(c, 70, shore, 1.09, 'ginkgo', season)
+  c.translate(202, shore)
+  c.scale(0.69, 0.69)
+  stoneBridge(c, season)
+  c.restore()
+  c.save()
+  c.scale(2, 2)
+  if (season === '夏天') {
+    lotus(c, 51, 213, 1, 0, true)
+    lotus(c, 126, 227, 0.83, 1, false)
+  } else if (season === '秋天') fallingLeaves(c, 200, 0, 3)
+  else if (season === '春天') tree(c, 162, 181, 0.55, 'peach', season)
+  else {
+    const rand = random(114)
+    for (let i = 0; i < 62; i++) oval(c, rand() * 200, rand() * 240, 1.55, 1.55, '#fffdf7')
   }
   c.restore()
 }

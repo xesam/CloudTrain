@@ -9,6 +9,7 @@ export const freight = {
   animals: { name: '小动物', roof: [42, -197, 53] },
   dino: { name: '恐龙', roof: [199, -228, 52] },
   flowers: { name: '鲜花', roof: [38, -200, 254] },
+  straw: { name: '稻草', roof: [45, -190, 240] },
 } satisfies Record<string, { name: string; roof: Roof }>
 export type Cargo = keyof typeof freight
 export const cargoKeys = Object.keys(freight) as Cargo[]
@@ -281,7 +282,56 @@ function flowers(c: Brush, blast: number, time = 0) {
     c.restore()
   }
 }
-const drawLoad = { logs, fruit, car, digger, animals, dino, flowers }
+function straw(c: Brush, blast: number, time = 0) {
+  for (const x of [69, 165, 261]) {
+    c.save()
+    c.translate(x, -145)
+    for (const side of [-1, 1]) {
+      for (let j = 0; j < 3; j++) {
+        const tip = side * (19 + 10 * j)
+        line(c, side * 20, 0, tip, -54 + j * 6, '#935024', 4)
+        oval(c, tip, -54 + j * 6, 3, 6, '#ffdb47', '#843826', 1.6)
+      }
+    }
+    box(c, -46, -45, 92, 89, 20, gradient(c, 0, -45, 0, 84, '#fff797', '#ffbd29', '#c35b21'), ink, 3)
+    for (let j = 0; j < 14; j++) {
+      const y = -39 + j * 5
+      const start = -34 + 18 * Math.sin(j) * Math.sin(j)
+      line(c, start, y, start + 31, y + 1, j % 2 ? '#fff18a' : '#d27b28', 2)
+      line(c, 10, y, 36, y - 2, j % 3 ? '#d27b28' : cream, 2)
+    }
+    for (const k of [-30, 22]) {
+      box(c, k, -46, 9, 80, 4, '#9c502a', ink, 2)
+      for (let i = -40; i < 24; i += 8) line(c, k + 2, i, k + 7, i + 3, '#ffcd77', 2)
+    }
+    c.restore()
+  }
+  box(c, 14, -121, 304, 34, 5, gradient(c, 0, -121, 0, 34, '#f89c52', '#a64032'), ink, 3)
+  line(c, 16, -105, 316, -105, '#823036', 3)
+  for (const x of [31, 117, 213, 299]) {
+    box(c, x - 8, -125, 16, 38, 3, '#734347', ink, 2)
+    fastener(c, x, -111, 6)
+  }
+  // A sparrow holds on to one stalk as the whistle lifts it off the bales.
+  c.save()
+  c.translate(172 - 73 * blast, -211 - blast * (81 + 10 * Math.sin(time * 8)))
+  for (const x of [-6, 6]) line(c, x, 11, x + 1, 21, ink, 3)
+  path(c, 'M-14 -2L-42 -13L-38 -2L-43 1L-12 9Z', '#93442f', ink, 3)
+  oval(c, -2, 0, 23, 18, cream, ink, 3)
+  oval(c, 11, -14, 18, 17, '#ad5433', ink, 3)
+  oval(c, 13, -10, 15, 11, cream)
+  oval(c, 7, -8, 4, 4, '#663631')
+  eye(c, 19, -15, 3.4)
+  path(c, 'M27 -15L40 -10L27 -7Z', gold, ink, 2)
+  line(c, 25, 5, 49, -26, '#82441a', 4)
+  line(c, 25, 5, 49, -26, '#ffda49', 2)
+  c.translate(-3, -4)
+  c.rotate(0.23 + blast * (0.82 + 0.75 * Math.sin(time * 23)))
+  path(c, 'M1 2Q-2 -14 -30 -2Q-17 13 -6 11Q2 10 1 2Z', '#a75937', ink, 2.6)
+  line(c, -17, 0, -11, 4, '#ffcf7e', 3)
+  c.restore()
+}
+const drawLoad = { straw, logs, fruit, car, digger, animals, dino, flowers }
 export function payload(c: Brush, key: Cargo, blast: number, time = 0) {
   c.save()
   c.lineCap = 'round'

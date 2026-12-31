@@ -1,3 +1,4 @@
+import { type Almanac, nextVisit } from './almanac'
 import { Jiangnan, riverside } from './jiangnan'
 import { Junctions } from './junction'
 import { cargoRoofs, type Cargo } from './cargo'
@@ -21,6 +22,7 @@ export function controls() {
     vehicle: fleet[0],
     loads: [] as Cargo[],
     points: new Junctions(),
+    almanac: { season: '春天', sky: '自然', cycle: true } as Almanac,
     paused: false,
     distance: 0,
     view: 1,
@@ -71,8 +73,7 @@ export function drive(
 ) {
   const c = canvas.getContext('2d', { alpha: false })!
   const { points } = state
-  const river = new Jiangnan()
-  const row = () => state.sound.row()
+  const river = new Jiangnan(state.sound)
   const whale = new CloudWhale()
   const pilot = new FoxPilot()
   const island = new DinosaurIsland()
@@ -142,7 +143,9 @@ export function drive(
     const distance = state.distance
     const newBlast = Boolean(state.burst)
     const last = points.approach
+    const wasOnRiver = points.onRiver
     const loop = points.update(distance, dt, newBlast)
+    if (wasOnRiver && !points.onRiver) nextVisit(state.almanac)
     if (last !== points.approach) approach(points.approach)
     const riverView = points.riverView
     const trackSection = tunnelAt(loop)
@@ -163,7 +166,7 @@ export function drive(
     const track = visitorTrack(w, h, rail, scale, close)
     track.visibility *= clearance
     const horn = Boolean(state.horn || state.burst)
-    if (points.onRiver) river.update(points.riverAt, dt, newBlast, row)
+    if (points.onRiver) river.update(points, dt, newBlast, state.almanac, v)
     else {
       cloudTime += dt
       const departed = visitor.update(
@@ -245,12 +248,13 @@ export function drive(
     points.align(c, 0)
     if (vehicle.type === 'steam') whistleSteam(c, blast, time)
     c.restore()
+    const snowfall = points.onRiver ? river.winter : winter
     train(
       c,
       distance,
       state.light,
       -left,
-      Math.max(rain, points.onRiver ? 0 : winter.snow, daylight.night),
+      Math.max(rain, snowfall.snow, daylight.night),
       vehicle,
       blast,
       state.loads,
@@ -262,7 +266,13 @@ export function drive(
       roofLoads = state.loads
       roofs = cargoRoofs(vehicle, state.loads)
     }
-    if (!points.onRiver) winter.roofs(c, -left, roofs, points)
+    snowfall.roofs(c, -left, roofs, points)
+    if (points.onRiver) {
+      c.save()
+      points.align(c, 0)
+      river.cab(c, vehicle)
+      c.restore()
+    }
     splashes(c, distance, time, v, rain, vehicle.axles, roofs, points)
     if (inside > 0) {
       c.save()
@@ -293,10 +303,11 @@ export function drive(
             .padStart(2, '0'),
       )
     c.restore()
-    if (points.onRiver) riverside(c, w, h, points.riverAt, time, riverView * (1 - close))
+    if (points.onRiver)
+      riverside(c, w, h, points.riverAt, time, riverView * (1 - close), state.almanac.season)
     sky(c, w, h, time, distance, view, true)
     rainCurtain(c, w, h, time, distance, v, rain, true)
-    if (!points.onRiver) winter.flurry(c, w, h, loop)
+    snowfall.flurry(c, w, h, points.onRiver ? distance : loop)
   }
   frame = requestAnimationFrame(draw)
   return () => {

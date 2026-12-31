@@ -245,7 +245,7 @@ export function makeSky(
       pilot.draw(c, w, h, far, clouds)
       daylight.constellation(c, w, h, t)
     } else {
-      daylight.fireflies(c, w, h, t, d)
+      if (!points.onRiver || points.riverView < 0.5) daylight.fireflies(c, w, h, t, d)
       for (const [x, y, r] of flecks) {
         const fx = (((x * 3 * w - d * 0.16 * unit) % w) + w) % w,
           fy = h * (0.69 + 0.32 * y + 0.02 * Math.cos(t + y * 18))

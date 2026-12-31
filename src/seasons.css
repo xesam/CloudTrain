@@ -1,0 +1,154 @@
+.garage.seasons {
+  --g: min(0.94vw, 1.18vh, 12px);
+  padding: 1em 3em 2em;
+  background: radial-gradient(ellipse at 50% 5%, #ac6041, #783535 66%, #53263b);
+}
+.seasons p {
+  text-align: center;
+  color: #ffe6ac;
+  font-size: max(1.95em, 12px);
+  letter-spacing: 0.12em;
+}
+.seasons [role='group'] {
+  display: flex;
+  justify-content: center;
+  gap: 1.65em;
+  margin: 2.4em auto;
+}
+.seasons .trees button {
+  position: relative;
+  flex-direction: column;
+  width: 23%;
+  padding: 0.53em 0.53em 1em;
+  border-radius: 2em;
+  background: linear-gradient(#fff5bf, #eaa65e);
+}
+.seasons .trees canvas {
+  height: auto;
+  aspect-ratio: 5/6;
+  border: 0.22em solid #813f35;
+  border-radius: 1.45em 1.45em 0.5em 0.5em;
+}
+.seasons .trees strong {
+  font-size: max(2.95em, 14px);
+  line-height: 1.55;
+}
+.seasons .trees span {
+  font-size: max(1.78em, 11px);
+  letter-spacing: 0.06em;
+}
+.seasons .trees button[aria-pressed='true'] {
+  background: #fff5be;
+  box-shadow:
+    0 0 0 0.38em #ffbd40,
+    0 0 1.6em #ffe06b;
+}
+.seasons .trees button svg {
+  position: absolute;
+  width: 25%;
+  height: auto;
+  right: 0.8em;
+  top: 0.8em;
+  border-radius: 50%;
+  background: #188063;
+  border: 0.22em solid #fffaad;
+  color: white;
+  padding: 0.52em;
+}
+.seasons .skies button,
+.seasons .cycle {
+  gap: 0.95em;
+  width: 16.4%;
+  min-height: 44px;
+  height: 7.3em;
+  border-radius: 4em;
+}
+.seasons .skies strong,
+.seasons .cycle strong {
+  font-size: max(2.32em, 13px);
+}
+.seasons .skies button svg,
+.seasons .cycle svg {
+  width: 3.65em;
+  height: 3.65em;
+  stroke-width: 2.3;
+}
+.seasons .cycle {
+  width: 24em;
+}
+.seasons .skies button[aria-pressed='true'],
+.seasons .cycle[aria-pressed='true'] {
+  background: linear-gradient(#4fc698, #197b63);
+  color: #fff9cf;
+}
+.seasons button:disabled {
+  opacity: 0.46;
+}
+.seasons footer {
+  padding-top: 0.5em;
+}
+@media (max-width: 650px) {
+  .seasons .skies button {
+    flex-direction: column;
+    gap: 0.2em;
+    width: 18%;
+    min-height: 46px;
+  }
+  .seasons .skies button svg {
+    width: 19px;
+    height: 19px;
+  }
+  .seasons .cycle {
+    width: 35%;
+  }
+  .seasons .depart {
+    min-width: 100px;
+    min-height: 42px;
+    font-size: 16px;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .garage.seasons {
+    --g: min(0.94vw, 0.64vh, 12px);
+  }
+  .seasons .trees {
+    flex-wrap: wrap;
+  }
+  .seasons .trees button {
+    width: 41%;
+  }
+  .seasons .trees canvas {
+    aspect-ratio: 5/4;
+    object-fit: cover;
+  }
+  .seasons .trees strong {
+    font-size: max(4.2em, 16px);
+  }
+  .seasons .trees span {
+    font-size: max(3em, 11px);
+  }
+}
+@media (max-height: 400px) {
+  .garage.seasons {
+    --g: min(0.94vw, 1.36vh);
+  }
+  .seasons .trees canvas {
+    aspect-ratio: 1.24;
+    object-fit: cover;
+  }
+  .seasons .trees span {
+    display: none;
+  }
+  .seasons .skies button {
+    min-height: 42px;
+    flex-direction: row;
+  }
+  .seasons .skies button svg {
+    width: 15px;
+    height: 15px;
+  }
+  .seasons .cycle,
+  .seasons .depart {
+    min-height: 42px;
+  }
+}

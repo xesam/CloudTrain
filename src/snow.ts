@@ -130,8 +130,18 @@ export class SnowCountry {
     }
     this.age += dt
     this.snow = clearance * smooth(this.age / 2.5) * smooth((duration - this.age) / 3)
+    if (!this.snow) this.reserved = false
+    this.accumulate(dt, blast)
+  }
+
+  river(dt: number, level: number, blast: boolean) {
+    this.age += dt
+    this.snow = level
+    this.accumulate(dt, blast)
+  }
+
+  private accumulate(dt: number, blast: boolean) {
     if (!this.snow) {
-      this.reserved = false
       this.cover = 0
       this.shake = Infinity
       return

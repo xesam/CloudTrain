@@ -9,7 +9,7 @@
 | 季别 | 进度 | 从这里读起 |
 | --- | --- | --- |
 | [第一季 · 知乐的旅行手记](seasons/season-01/README.md) | 已记录 v1.0.0 至 v2.9.0 | [已走过的路](seasons/season-01/README.md#已走过的路) · [家人的故事](seasons/season-01/README.md#家人的故事) · [隐藏彩蛋](seasons/season-01/README.md#隐藏彩蛋) |
-| [第二季 · 知乐开火车看世界](seasons/season-02/README.md) | [v3.0.0 烟雨江南已通车](seasons/season-02/README.md#小河边的红风车) | [新车和货物](seasons/season-02/README.md#出发前) · [小河边的一年](seasons/season-02/README.md#小河边的一年) · [开火车看世界](seasons/season-02/README.md#开火车看世界) · [后续计划](seasons/season-02/README.md#先修哪一段路) |
+| [第二季 · 知乐开火车看世界](seasons/season-02/README.md) | [v3.1.0 银杏树的一年已通车](seasons/season-02/README.md#银杏树的一年) | [首站烟雨江南](seasons/season-02/README.md#小河边的红风车) · [新车和货物](seasons/season-02/README.md#出发前) · [小河边的一年](seasons/season-02/README.md#银杏树的一年) · [开火车看世界](seasons/season-02/README.md#开火车看世界) · [后续计划](seasons/season-02/README.md#先修哪一段路) |
 
 ## 新内容放在哪里
 

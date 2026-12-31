@@ -214,12 +214,25 @@
   }
 }
 
-@media (max-width: 505px) and (orientation: portrait) {
+/* Leave space for the four tools between the title and the two switches. */
+@media (min-width: 541px) and (orientation: portrait) {
+  .game h1,
+  .game .switches,
+  .game .train-tools {
+    --u: min(1.64vw, 1.35vh);
+  }
+}
+@media (max-width: 540px) {
   .train-tools {
     left: var(--pad);
     top: calc(var(--pad) + var(--u) * 5.3);
   }
   .game[data-view='2'] .train-tools {
     top: var(--pad);
+  }
+}
+@media (max-width: 370px) {
+  .garage-key {
+    width: 42px;
   }
 }
