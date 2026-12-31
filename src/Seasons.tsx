@@ -52,7 +52,13 @@ export function Seasons({ state, leave }: { state: Controls; leave: () => void }
           <X />
         </button>
       </header>
-      <p>{state.points.onRiver ? '江南 · 继续从这里开' : '去江南 · 第三次选路时点石桥'}</p>
+      <p>
+        {state.points.onRiver
+          ? '江南 · 继续从这里开'
+          : state.points.ticket === '富士山'
+            ? '江南的四季 · 下次去江南时生效'
+            : '去江南 · 第三次选路时点石桥'}
+      </p>
       <div className="trees" role="group" aria-label="选择季节">
         {seasons.map((season) => (
           <button

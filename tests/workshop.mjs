@@ -159,6 +159,7 @@ try {
     ['雷霆号', false],
     ['薄荷号', false],
     ['春风号', false],
+    ['森林小火车', true],
     ['知乐号', true],
   ]) {
     await tap('火车库')
@@ -218,7 +219,7 @@ try {
   assert.deepEqual(errors, [])
   console.log(
     browser.browserType().name(),
-    '工坊通过，慢动作、手拨车轮、活塞行程、保养、静音、十一辆车与横竖屏',
+    '工坊通过，慢动作、手拨车轮、活塞行程、保养、静音、十二辆车与横竖屏',
   )
 } finally {
   await browser.close()

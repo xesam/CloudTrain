@@ -193,7 +193,7 @@ export function makeSky(
       const y = h * (levels[i] + (horizon[i] - levels[i]) * clouds + close * 0.19) - scale * 245
       // The nearest crest can pass over the locomotive without hiding it completely.
       const alpha = front
-        ? (1 - points.riverView) * (i === 5 ? 1 - 0.32 * clouds : 1)
+        ? (1 - points.branchView) * (i === 5 ? 1 - 0.32 * clouds : 1)
         : i === 3 || i === 4
           ? 1 - landscape
           : 1
@@ -245,7 +245,7 @@ export function makeSky(
       pilot.draw(c, w, h, far, clouds)
       daylight.constellation(c, w, h, t)
     } else {
-      if (!points.onRiver || points.riverView < 0.5) daylight.fireflies(c, w, h, t, d)
+      if (!points.onBranch || points.branchView < 0.5) daylight.fireflies(c, w, h, t, d)
       for (const [x, y, r] of flecks) {
         const fx = (((x * 3 * w - d * 0.16 * unit) % w) + w) % w,
           fy = h * (0.69 + 0.32 * y + 0.02 * Math.cos(t + y * 18))

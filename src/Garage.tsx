@@ -93,7 +93,7 @@ function Thumbnail({ vehicle }: { vehicle: Vehicle }) {
     const c = ref.current!.getContext('2d')!
     c.clearRect(0, 0, 480, 270)
     c.save()
-    c.translate(19, 244)
+    c.translate(19 + vehicle.shorter / 2, 244)
     line(c, -15, 4, 456, 4, '#67303a', 10)
     if (vehicle.type === 'electric') {
       c.translate(21, 0)
@@ -127,13 +127,13 @@ function Turntable({ vehicle, signal }: { vehicle: Vehicle; signal: number }) {
       c.setTransform(2, 0, 0, 2, 0, 0)
       c.clearRect(0, 0, 1000, 400)
       c.save()
-      c.translate(224, 349)
+      c.translate(224 + vehicle.shorter * 0.615, 349)
       c.scale(1.23, 1.23)
       if (vehicle.type === 'steam') {
         for (let i = 0; i < 9; i++) {
           const k = (i / 9 + running * 0.59) % 1
           c.globalAlpha = 1 - k
-          oval(c, 359 - 52 * k, -230 - 53 * k, 7 + k * 19, 7 + 14 * k, '#fffbda')
+          oval(c, 359 - vehicle.shorter - 52 * k, -230 - 53 * k, 7 + k * 19, 7 + 14 * k, '#fffbda')
           if (blast > 0)
             oval(c, 171 + 7 * Math.sin(i + age * 7), -211 - 62 * k * blast, 4 + k * 8, 7 + k * 8, '#fffae2')
         }

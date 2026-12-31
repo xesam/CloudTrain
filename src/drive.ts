@@ -1,3 +1,5 @@
+import { Lake } from './fuji'
+import { riverHeight, riverSlope } from './track'
 import { type Almanac, nextVisit } from './almanac'
 import { Jiangnan, riverside } from './jiangnan'
 import { Junctions } from './junction'
@@ -9,7 +11,7 @@ import { bridge, makeSky } from './sky'
 import { Camera, cameraGestures } from './camera'
 import { train, trainLengthBehindCab } from './train'
 import { RailwaySound } from './sound'
-import { tunnel, tunnelAt } from './tunnel'
+import { tunnel, tunnelAt, tunnelLight } from './tunnel'
 import { SnowCountry } from './snow'
 import { rainCurtain, splashes, Weather } from './weather'
 import { DinosaurIsland } from './dinosaur'
@@ -73,6 +75,7 @@ export function drive(
 ) {
   const c = canvas.getContext('2d', { alpha: false })!
   const { points } = state
+  const lake = new Lake(state.sound)
   const river = new Jiangnan(state.sound)
   const whale = new CloudWhale()
   const pilot = new FoxPilot()
@@ -147,9 +150,11 @@ export function drive(
     const loop = points.update(distance, dt, newBlast)
     if (wasOnRiver && !points.onRiver) nextVisit(state.almanac)
     if (last !== points.approach) approach(points.approach)
-    const riverView = points.riverView
+    const branchView = points.branchView
     const trackSection = tunnelAt(loop)
-    const { start, inside, openTrack, clearance } = trackSection
+    const { openTrack, clearance } = trackSection
+    const start = points.onLake ? riverSlope - points.branchAt : trackSection.start
+    const inside = points.onLake ? tunnelLight(start) : trackSection.inside
     state.sound.setTunnel(inside)
     if (!document.hidden) {
       state.sound.roll(speed, dt)
@@ -157,7 +162,7 @@ export function drive(
     }
     blast = state.horn || state.burst ? 1 : Math.max(0, blast - dt * 2.3)
     camera.update(state.view, dt)
-    const view = camera.frame(w, h, points.lookAhead, riverView)
+    const view = camera.frame(w, h, points.lookAhead, branchView)
     const { close, clouds, rail, x, scale } = view
     // In scenery view, follow both ends of the train over the crest.
     const cab = points.height(210)
@@ -167,7 +172,7 @@ export function drive(
     track.visibility *= clearance
     const horn = Boolean(state.horn || state.burst)
     if (points.onRiver) river.update(points, dt, newBlast, state.almanac, v)
-    else {
+    else if (!points.onBranch) {
       cloudTime += dt
       const departed = visitor.update(
         dt,
@@ -194,7 +199,7 @@ export function drive(
       if (weather.update(sceneDt, sceneSpeed, loop, trackSection, thunder)) winter.afterRainbow()
       winter.update(sceneDt, sceneSpeed, trackSection, newBlast)
     }
-    const rain = weather.rain * (1 - riverView) + river.rain * riverView
+    const rain = weather.rain * (1 - branchView) + (points.onRiver ? river.rain * branchView : 0)
     state.sound.setRain(document.hidden ? 0 : rain)
     daylight.update(time, newBlast, inside)
     state.burst = 0
@@ -205,24 +210,31 @@ export function drive(
     const height = vehicle.type === 'electric' ? 264 : 226
     const margin = Math.max(0, (48 - height * scale) / 2)
     engineTop = rail - height * scale - margin
-    engineEnd = x + 452 * scale + 10
+    engineEnd = x + (452 - vehicle.shorter) * scale + 10
     engineBottom = rail + margin
     const left = -x / scale,
       right = (w - x) / scale
     c.setTransform(dpr, 0, 0, dpr, 0, 0)
-    if (riverView < 1) {
+    if (branchView < 1) {
       sky(c, w, h, time, distance, view, false)
       winter.hills(c, w, h, loop, view)
       weather.backdrop(c, w, h, loop, view)
       visitor.draw(c, track, loop, cloudTime)
     }
-    if (points.onRiver) river.draw(c, w, h, points.riverAt, time, daylight, view, riverView)
+    if (points.onRiver) river.draw(c, w, h, points.branchAt, time, daylight, view, branchView)
+    if (points.onLake) lake.draw(c, w, h, points.lakeAt, time, branchView, daylight, view, dt, newBlast)
     rainCurtain(c, w, h, time, distance, v, rain, false)
     c.save()
     c.translate(x, level)
     c.scale(scale, scale)
     bridge(c, distance, left, right, (h - level) / scale, points, time)
-    if (!points.onRiver) tunnel(c, start, left, right, (h - level) / scale, time, blast)
+    if (!points.onRiver) {
+      const floor = points.onLake ? riverHeight(riverSlope) : 0
+      c.save()
+      c.translate(0, floor)
+      tunnel(c, start, left, right, (h - level) / scale - floor, time, blast, !points.onLake)
+      c.restore()
+    }
     c.save()
     // Let the exhaust trail back horizontally to keep visitors in sight.
     const passing = Math.max(
@@ -233,7 +245,7 @@ export function drive(
       weather.rainbow * 0.85,
       winter.snow,
       points.scenery,
-      riverView,
+      branchView,
       daylight.night * 0.75,
       daylight.glow,
     )
@@ -242,19 +254,22 @@ export function drive(
     c.scale(1, 1 - 0.68 * passing)
     c.translate(0, 228)
     c.globalAlpha = (1 - inside * 0.6) * (1 - 0.86 * passing)
-    if (vehicle.type === 'steam') steam(c, time, v, clouds)
+    if (vehicle.type === 'steam') {
+      c.translate(-vehicle.shorter, 0)
+      steam(c, time, v, clouds)
+    }
     c.restore()
     c.save()
     points.align(c, 0)
     if (vehicle.type === 'steam') whistleSteam(c, blast, time)
     c.restore()
-    const snowfall = points.onRiver ? river.winter : winter
+    const snowfall = points.onLake ? null : points.onRiver ? river.winter : winter
     train(
       c,
       distance,
       state.light,
       -left,
-      Math.max(rain, snowfall.snow, daylight.night),
+      Math.max(rain, snowfall?.snow ?? 0, daylight.night),
       vehicle,
       blast,
       state.loads,
@@ -266,7 +281,7 @@ export function drive(
       roofLoads = state.loads
       roofs = cargoRoofs(vehicle, state.loads)
     }
-    snowfall.roofs(c, -left, roofs, points)
+    snowfall?.roofs(c, -left, roofs, points)
     if (points.onRiver) {
       c.save()
       points.align(c, 0)
@@ -287,14 +302,14 @@ export function drive(
         halo(c, 164 - spacing * i, -120, 182, '#ff952b70')
         c.restore()
       }
-      if (state.light) halo(c, 440, vehicle.lampHeight, 188, '#ffda5db5')
+      if (state.light) halo(c, 440 - vehicle.shorter, vehicle.lampHeight, 188, '#ffda5db5')
       halo(c, 80, -165, 88, '#ffa34d81')
       c.restore()
     }
     if (blast > 0 && close > 0.4)
       halo(
         c,
-        285,
+        285 - vehicle.shorter,
         -123,
         135,
         '#ffbd39' +
@@ -303,11 +318,12 @@ export function drive(
             .padStart(2, '0'),
       )
     c.restore()
+    if (points.onLake) lake.foreground(c, w, h, points.lakeAt, time, view, branchView, daylight.night)
     if (points.onRiver)
-      riverside(c, w, h, points.riverAt, time, riverView * (1 - close), state.almanac.season)
+      riverside(c, w, h, points.branchAt, time, branchView * (1 - close), state.almanac.season)
     sky(c, w, h, time, distance, view, true)
     rainCurtain(c, w, h, time, distance, v, rain, true)
-    snowfall.flurry(c, w, h, points.onRiver ? distance : loop)
+    snowfall?.flurry(c, w, h, points.onRiver ? distance : loop)
   }
   frame = requestAnimationFrame(draw)
   return () => {

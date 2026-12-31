@@ -61,17 +61,20 @@ export function crank(angle: number, radius: number, length: number) {
     dy = throwRadius * Math.sin(angle)
   return { dx, dy, slide: dx + Math.sqrt(length ** 2 - dy ** 2) }
 }
-function rods(c: Brush, d: number, { drivers, radius: r }: Vehicle) {
+function rods(c: Brush, d: number, { drivers, radius: r, shorter }: Vehicle) {
   const main = drivers[Math.floor(drivers.length / 2)]
-  const { dx, dy, slide } = crank(d / r, r, 324 - main)
+  const { dx, dy, slide } = crank(d / r, r, 324 - shorter - main)
   const y = -r + dy,
     pin = main + dx,
     piston = main + slide
   c.lineCap = 'round'
-  line(c, piston, -r, 382, -r, black, 11)
-  line(c, piston, -r - 1, 382, -r - 1, '#e5b585', 6)
+  c.save()
+  c.translate(-shorter, 0)
+  line(c, piston + shorter, -r, 382, -r, black, 11)
+  line(c, piston + shorter, -r - 1, 382, -r - 1, '#e5b585', 6)
   box(c, 352, -r - 18, 47, 35, 7, iron(c, -r - 18, 35), black, 3)
   for (const x of [357, 387]) box(c, x, -r - 17, 6, 32, 1, brass(c, -r - 18, 35))
+  c.restore()
   for (const [x1, y1, x2, y2] of [
     [drivers[0] + dx, y, drivers[drivers.length - 1] + dx, y],
     [pin, y, piston, -r],
@@ -154,12 +157,16 @@ function bonnet(c: Brush, x: number, y: number, w: number) {
 }
 function steamer(c: Brush, d: number, windows: number, v: Vehicle) {
   c.lineJoin = 'round'
+  // The logging engine keeps a full-sized cab but has one less boiler section.
+  const cut = v.shorter
+  c.save()
+  c.translate(-cut, 0)
   // Pilot, frame and cylinders
   path(c, 'M396 -63L452 -10H387Z', enamel(c, -62, 50, v), black, 4)
   for (let i = 0; i < 4; i++) line(c, 396 + i * 4, -43, 400 + i * 12, -14, shade, 4)
   box(c, 386, -16, 70, 9, 3, enamel(c, -16, 9, v), black, 2)
-  box(c, -12, -93, 432, 54, 6, iron(c, -93, 54), black, 4)
-  for (const x of v.leading) wheel(c, x, 25, d, v)
+  box(c, -12 + cut, -93, 432 - cut, 54, 6, iron(c, -93, 54), black, 4)
+  for (const x of v.leading) wheel(c, x + cut, 25, d, v)
   // Flared stack, bell, whistle and steam dome
   path(
     c,
@@ -172,17 +179,25 @@ function steamer(c: Brush, d: number, windows: number, v: Vehicle) {
   box(c, 322, -231, 74, 9, 4, iron(c, -231, 9), black, 2)
   line(c, 326, -230, 390, -230, sun, 2)
   box(c, 339, -188, 40, 9, 2, brass(c, -188, 9), black, 2)
+  if (cut) {
+    path(c, 'M317 -216L331 -182H387L401 -216Z', iron(c, -216, 34), black, 3)
+    box(c, 315, -219, 88, 10, 4, brass(c, -219, 10), shade, 2)
+  }
+  c.restore()
   bonnet(c, 192, -197, 47)
-  bonnet(c, 268, -188, 32)
+  if (!cut) bonnet(c, 268, -188, 32)
   box(c, 166, -209, 10, 50, 3, brass(c, -209, 50), shade, 2)
   box(c, 161, -210, 20, 7, 3, sun, shade, 2)
-  box(c, 99, -162, 299, 86, 27, enamel(c, -162, 86, v), shade, 4)
-  box(c, 147, -153, 199, 6, 3, '#ffb86799')
-  box(c, 343, -162, 61, 86, 20, iron(c, -162, 86), black, 3)
-  for (const x of [178, 248, 316, 345, 384]) box(c, x, -162, 9, 86, 3, brass(c, -162, 86), shade, 1.6)
-  line(c, 148, -109, 336, -109, shade, 6)
-  line(c, 148, -111, 336, -111, sun, 3)
-  for (const x of [159, 213, 284, 333]) stud(c, x, -110, 3)
+  box(c, 99, -162, 299 - cut, 86, 27, enamel(c, -162, 86, v), shade, 4)
+  box(c, 147, -153, 199 - cut, 6, 3, '#ffb86799')
+  box(c, 343 - cut, -162, 61, 86, 20, iron(c, -162, 86), black, 3)
+  for (const x of cut ? [165, 225, 255, 294] : [178, 248, 316, 345, 384])
+    box(c, x, -162, 9, 86, 3, brass(c, -162, 86), shade, 1.6)
+  line(c, 148, -109, 336 - cut, -109, shade, 6)
+  line(c, 148, -111, 336 - cut, -111, sun, 3)
+  for (const x of cut ? [159, 212, 243] : [159, 213, 284, 333]) stud(c, x, -110, 3)
+  c.save()
+  c.translate(-cut, 0)
   // Round number plate
   oval(c, 284, -123, 23, 23, brass(c, -144, 44), shade, 2)
   oval(c, 284, -123, 18.5, 18.5, '#822029', sun, 1.5)
@@ -190,7 +205,9 @@ function steamer(c: Brush, d: number, windows: number, v: Vehicle) {
   c.fillStyle = cream
   c.font = 'bold 17px Georgia,serif'
   c.fillText(v.number, 284, -117)
+  c.restore()
   // Cab and warm window
+  c.textAlign = 'center'
   box(c, 5, -206, 149, 132, 8, enamel(c, -206, 132, v.id === 'holiday' ? fleet[1] : v), shade, 4)
   box(
     c,
@@ -226,10 +243,26 @@ function steamer(c: Brush, d: number, windows: number, v: Vehicle) {
   path(c, 'M-8 -204 Q-4 -226 15 -226H145Q164 -226 168 -204Z', iron(c, -226, 22), black, 3)
   box(c, -11, -209, 182, 10, 4, brass(c, -209, 10), shade, 2)
   line(c, 12, -226, 147, -226, '#ffd594', 2)
+  if (cut) {
+    path(
+      c,
+      'M-9 -206Q-4 -230 17 -230H142Q163 -230 169 -206Z',
+      gradient(c, 0, -230, 0, 25, '#ffbd62', '#e24a2d', '#862934'),
+      shade,
+      3,
+    )
+    for (let x = 8; x < 155; x += 15) line(c, x, -225, x - 2, -210, '#932934', 2)
+    for (const x of [47, 112]) {
+      c.save()
+      c.translate(x, -156)
+      path(c, 'M0 -14L-8 -3H-4L-13 8H-2V13H2V8H13L4 -3H8Z', '#27725c', cream, 1.6)
+      c.restore()
+    }
+  }
   // Buffer beam and wheels
-  box(c, -8, -83, 436, 17, 4, enamel(c, -83, 17, v), black, 3)
-  line(c, -4, -81, 424, -81, sun, 2)
-  for (let x = 3; x < 427; x += 20) stud(c, x, -73)
+  box(c, -8, -83, 436 - cut, 17, 4, enamel(c, -83, 17, v), black, 3)
+  line(c, -4, -81, 424 - cut, -81, sun, 2)
+  for (let x = 3; x < 427 - cut; x += 20) stud(c, x, -73)
   if (v.id === 'holiday') {
     garland(c, 1, -199, 151, d)
     for (let i = 0; i < 21; i++) {
@@ -538,7 +571,7 @@ export function locomotive(
   c.lineJoin = 'round'
   if (v.type === 'steam') {
     steamer(c, d, windows, v)
-    lamp(c, light, 419, -130)
+    lamp(c, light, 419 - v.shorter, -130)
   } else {
     if (v.type === 'express') express(c, v, d, windows, true)
     else {
@@ -589,7 +622,7 @@ export function train(
     const first = i === loads.length
     if (loads[i]) {
       const butterfly = points.onRiver && loads[i] === 'flowers'
-      const flight = Math.max(0, 1 - Math.abs(points.riverAt - 8600) / 800)
+      const flight = Math.max(0, 1 - Math.abs(points.branchAt - 8600) / 800)
       wagon(c, v, distance, loads[i], butterfly ? flight : blast, time + i)
     } else if (v.type === 'steam' || v.type === 'diesel' || v.id === 'mint' || v.id === 'bolt')
       coach(c, distance, first, windows, v)

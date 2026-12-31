@@ -152,3 +152,15 @@
     min-height: 42px;
   }
 }
+.stations .trees {
+  flex-wrap: nowrap;
+  gap: 2.4em;
+}
+.stations .trees button {
+  width: 29%;
+}
+@media (max-height: 440px) {
+  .garage.stations {
+    --g: min(0.94vw, 1.28vh);
+  }
+}

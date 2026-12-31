@@ -5,6 +5,8 @@ import {
   forks,
   span,
   tunnelExit,
+  tunnelLength,
+  riverSlope,
   riverEntry,
   riverLength,
   riverHeight,
@@ -20,18 +22,51 @@ function rise(x: number) {
   return x <= 0 || x >= length ? 0 : (elevation / 2) * (1 - Math.cos((tau * x) / length))
 }
 
+export type Station = '云海' | '江南' | '富士山'
+
 export class Junctions {
   private routes: Route[] = ['mountain', 'sea']
   private distance = 0
   private extra = 0
-  private riverStart = Infinity
-  private viaRiver = false
-  riverAt = -Infinity
-  get onRiver() {
-    return this.riverAt >= -nose && this.riverAt < riverLength
+  private branchStart = Infinity
+  private branchLength = riverLength
+  private connected = false
+  private station: Station = '云海'
+  private booked: Station = '云海'
+  private siding: Station = '江南'
+  branchAt = -Infinity
+  get onBranch() {
+    return this.branchAt >= -nose && this.branchAt < this.branchLength
   }
-  get riverView() {
-    return smooth((this.riverAt + nose) / 2000) * smooth((riverLength - this.riverAt) / 2100)
+  get onRiver() {
+    return this.onBranch && this.station === '江南'
+  }
+  get onLake() {
+    return this.onBranch && this.station === '富士山'
+  }
+  get lakeAt() {
+    return this.branchAt - tunnelLength
+  }
+  get branchView() {
+    const exit = this.onRiver ? riverLength - nose : this.branchLength
+    const entry = this.onLake ? (this.lakeAt + 1800) / 1800 : (this.branchAt + nose) / 2000
+    return smooth(entry) * smooth((exit - this.branchAt) / 2100)
+  }
+  get connecting() {
+    return this.onRiver && this.branchAt + nose < riverLength
+  }
+  get destination() {
+    return this.connecting ? '富士山' : this.siding
+  }
+  get ticket() {
+    return this.booked
+  }
+  reserve(station: Station) {
+    this.booked = station
+    if (!this.connecting) this.siding = station === '富士山' ? station : '江南'
+  }
+  private get takingBranch() {
+    return this.approach === 2 && this.booked !== '云海'
   }
   private pointer = -1
   approach = 0
@@ -41,28 +76,36 @@ export class Junctions {
   progress = 0
   route: Route = 'mountain'
   get right() {
-    return this.approach === 2 ? this.viaRiver : this.routes[this.approach] === 'sea'
+    return this.approach >= 2 ? this.booked !== '云海' : this.routes[this.approach] === 'sea'
   }
   choose(index: number, right: boolean) {
     if (index !== this.approach || index < 0 || right === this.right) return false
-    if (index === 2) this.viaRiver = right
+    if (index >= 2) this.booked = right ? this.destination : '云海'
     else this.routes[index] = right ? 'sea' : 'mountain'
     return true
   }
   update(distance: number, dt: number, horn: boolean) {
     // The odometer and wheels never reset. Only the original loop pauses during a detour.
     const main = (distance - this.extra) % circuit
-    if (this.viaRiver && main + nose >= riverEntry && main < riverEntry) {
-      this.riverStart = distance - main + riverEntry
-      this.viaRiver = false
-      this.extra += riverLength
+    const joining =
+      this.connecting && this.booked === '富士山' && distance + nose >= this.branchStart + riverLength
+    if (joining || (this.takingBranch && main + nose >= riverEntry && main < riverEntry)) {
+      this.connected = joining
+      this.branchStart = joining ? this.branchStart + riverLength : distance - main + riverEntry
+      this.station = this.booked
+      this.booked = '云海'
+      this.siding = '江南'
+      this.branchLength = riverLength + (this.station === '富士山' ? tunnelLength : 0)
+      this.extra += this.branchLength
     }
-    this.riverAt = distance - this.riverStart
-    const loop = this.onRiver ? this.riverStart - this.extra + riverLength : distance - this.extra
+    this.branchAt = distance - this.branchStart
+    const loop = this.onBranch ? this.branchStart - this.extra + this.branchLength : distance - this.extra
     this.distance = loop % circuit
     const front = this.distance + nose
-    const index = this.onRiver
-      ? -1
+    const index = this.onBranch
+      ? this.connecting && this.branchAt >= riverLength - 3 * span
+        ? 3
+        : -1
       : this.distance >= forks[1] + length - 1350 && front < riverEntry
         ? 2
         : front < forks[0] || front >= riverEntry
@@ -71,18 +114,22 @@ export class Junctions {
             ? 1
             : -1
     if (index >= 0) {
-      const target = index === 2 ? (this.viaRiver ? 1 : -1) : direction(this.routes[index])
+      const target = index >= 2 ? (this.booked !== '云海' ? 1 : -1) : direction(this.routes[index])
       this.pointer =
         this.approach === index ? this.pointer + (target - this.pointer) * (1 - Math.exp(-dt * 17)) : target
     }
+    if (this.approach === 2 && index !== 2) this.siding = '江南'
     this.approach = index
     const current = this.distance >= tunnelExit ? 1 : 0
     // Ease the following camera back as the signal comes into view.
     const reveal = (ahead: number) => smooth((1150 - ahead) / 900) * smooth((ahead + 1250) / 1150)
     const entry = riverEntry - front
-    this.lookAhead = this.onRiver
-      ? reveal(-nose - this.riverAt) * smooth(-this.riverAt / nose)
-      : Math.max(reveal(forks[current] - front), reveal(entry) * smooth((entry + nose) / nose))
+    this.lookAhead =
+      index === 3
+        ? reveal(riverLength - this.branchAt - nose)
+        : this.onBranch
+          ? reveal(-nose - this.branchAt) * smooth(-this.branchAt / nose)
+          : Math.max(reveal(forks[current] - front), reveal(entry) * smooth((entry + nose) / nose))
     this.route = this.routes[current]
     this.progress = (this.distance + 210 - forks[current]) / length
     this.scenery = smooth((this.progress + 0.06) / 0.23) * smooth((1 - this.progress) / 0.21)
@@ -92,12 +139,20 @@ export class Junctions {
   // All cars sample the same track, including the tail across the lap boundary.
   private position(x: number, snap = false) {
     // Before locking the switch, preview the downhill spans beyond the signal.
-    const relative = this.viaRiver ? this.distance - riverEntry + x : this.riverAt + x
+    const relative = this.takingBranch ? this.distance - riverEntry + x : this.branchAt + x
     const along = snap ? Math.round(relative) : relative
-    if (along >= 0 && along < riverLength) return { river: true, at: along }
-    const main = this.onRiver
-      ? riverEntry + along - (along >= riverLength ? riverLength : 0)
-      : this.distance + x
+    // Extra flat spans under the lake tunnel. Keep the previous climb under the rear cars.
+    const lake = this.takingBranch ? this.booked === '富士山' : this.station === '富士山'
+    const size = lake ? riverLength + tunnelLength : riverLength
+    if (along >= 0 && along < size) {
+      const at = lake && along >= riverSlope ? Math.max(riverSlope, along - tunnelLength) : along
+      return { river: true, at }
+    }
+    if (this.onRiver && along >= size && this.booked === '富士山' && this.connecting)
+      return { river: true, at: Math.min(along - size, riverSlope) }
+    if (this.onLake && this.connected && along < 0 && along >= -riverLength)
+      return { river: true, at: riverLength + along }
+    const main = this.onBranch ? riverEntry + along - (along >= size ? size : 0) : this.distance + x
     return { river: false, at: ((snap ? Math.round(main) : main) + circuit) % circuit }
   }
   height(x: number) {
@@ -120,11 +175,15 @@ export class Junctions {
   // Called once per bridge span. Each fork replaces whole suspension spans.
   bridge(c: Brush, x: number, depth: number, t: number) {
     const { river, at } = this.position(x, true)
-    if (river || (at === riverEntry && Math.round(this.riverAt + x) !== riverLength)) {
+    if (
+      river ||
+      (at === riverEntry && Math.round(this.branchAt + x) !== this.branchLength) ||
+      (this.onRiver && at === riverEntry && this.connecting)
+    ) {
       c.save()
       c.translate(x, 0)
       const start = river ? at : 0
-      const down = river || this.viaRiver
+      const down = river || this.takingBranch
       const y = riverHeight(start)
       const end = riverHeight(start + span)
       c.beginPath()
@@ -139,7 +198,7 @@ export class Junctions {
       if (!start) deck(c, 0, down ? -1 : 1, false, t, down ? () => 0 : riverHeight)
       deck(c, start, down ? 1 : -1, true, t, down ? riverHeight : () => 0)
       if (!start) {
-        const pointer = this.approach === 2 ? this.pointer : down ? 1 : -1
+        const pointer = this.approach >= 2 ? this.pointer : down ? 1 : -1
         c.beginPath()
         for (let z = 0; z <= 480; z += 12) c.lineTo(z, 8 + ((pointer + 1) * riverHeight(z)) / 2)
         c.strokeStyle = pointer < 0 ? '#94eaff' : '#ffce54'

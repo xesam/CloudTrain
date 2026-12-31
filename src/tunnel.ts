@@ -3,16 +3,19 @@ import { circuit, entrance, tunnelLength as length } from './track'
 
 const arch = 480
 
-export function tunnelAt(distance: number) {
-  const start = entrance - (distance % circuit)
+export function tunnelLight(start: number) {
   const whistleX = 171
   const depth = Math.min(whistleX - start, start + length - whistleX)
   const inside = Math.min(1, Math.max(0, depth / 230))
+  return inside * inside * (3 - 2 * inside)
+}
+export function tunnelAt(distance: number) {
+  const start = entrance - (distance % circuit)
   // A meeting needs open space ahead and room for the mountain to clear the cab.
   const openTrack = start > 3000 || start < -length - 650
   const clearance = Math.max(0, Math.min(1, Math.max(start - 450, -start - length) / 600))
   const ahead = start > 0 ? start : start + circuit
-  return { start, ahead, inside: inside * inside * (3 - 2 * inside), openTrack, clearance }
+  return { start, ahead, inside: tunnelLight(start), openTrack, clearance }
 }
 
 // A cutaway through the mountain keeps the wheels and passengers visible.
@@ -127,9 +130,10 @@ export function tunnel(
   depth: number,
   t: number,
   blast: number,
+  repeat = true,
 ) {
-  const first = Math.ceil((left - start - length - 110) / circuit)
-  for (let x = start + first * circuit; x < right + 110; x += circuit) {
+  const first = repeat ? Math.ceil((left - start - length - 110) / circuit) : 0
+  for (let x = start + first * circuit; x < right + 110; x += repeat ? circuit : Infinity) {
     c.save()
     c.translate(x, 0)
     mountain(c)

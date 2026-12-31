@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Workshop, WorkshopButton } from './Workshop'
 import { SeasonButton, Seasons } from './Seasons'
+import { Stations, StationButton } from './Stations'
 import { Turnout } from './Turnout'
 import { Yard, YardButton } from './Yard'
 import { Garage, GarageButton } from './Garage'
@@ -11,7 +12,7 @@ import { ReviewFloatingWindow } from './kit/harness/floating-window'
 import { AssetGallery } from './kit/gallery/frame'
 import './style.css'
 
-type Panel = 'seasons' | 'garage' | 'workshop' | 'yard'
+type Panel = 'stations' | 'seasons' | 'garage' | 'workshop' | 'yard'
 function Game() {
   const [state] = useState(controls),
     canvas = useRef<HTMLCanvasElement>(null)
@@ -45,7 +46,14 @@ function Game() {
     >
       <canvas
         ref={canvas}
-        aria-label={vehicle.name + (state.points.onRiver ? '驶过烟雨江南' : '穿行在落日云海间')}
+        aria-label={
+          vehicle.name +
+          (state.points.onLake
+            ? '驶过富士山下的湖'
+            : state.points.onRiver
+              ? '驶过烟雨江南'
+              : '穿行在落日云海间')
+        }
       />
       <h1>
         云间列车
@@ -61,7 +69,9 @@ function Game() {
         <WorkshopButton open={() => open('workshop')} />
         <YardButton open={() => open('yard')} />
         <SeasonButton season={state.almanac.season} open={() => open('seasons')} />
+        <StationButton open={() => open('stations')} />
       </div>
+      {panel === 'stations' && <Stations state={state} leave={close} />}
       {panel === 'seasons' && <Seasons state={state} leave={close} />}
       {panel === 'yard' && <Yard state={state} leave={close} />}
       {panel === 'workshop' && <Workshop state={state} leave={close} />}

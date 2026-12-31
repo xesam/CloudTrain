@@ -323,7 +323,7 @@ export function illustrate(
     if (tool === 'oil' && t < 1.6) oil(c, pin.x, pin.y, t)
   } else {
     c.save()
-    c.translate(224, 349)
+    c.translate(224 + v.shorter * 0.615, 349)
     c.scale(1.23, 1.23)
     locomotive(c, v, angle * v.radius, true, 0.26, 0)
     c.restore()

@@ -171,10 +171,27 @@ const engines: Record<string, Engine> = {
     acceleration: 0.72,
     pitches: [239, 359, 478, 717],
   },
+  forest: {
+    name: '森林小火车',
+    number: '012',
+    type: 'steam',
+    paint: ['#c9ec77', '#519546', '#186549', '#143e3f'],
+    radius: 38,
+    drivers: [54, 154],
+    leading: [272],
+    roofs: [
+      [8, -226, 145],
+      [232, -231, 74],
+    ],
+    coachRoof,
+    acceleration: 0.72,
+    pitches: [349, 523, 698, 1047],
+  },
 }
 export const fleet = Object.entries(engines).map(([id, vehicle]) => ({
   ...vehicle,
   id,
+  shorter: id === 'forest' ? 90 : 0,
   lampHeight: vehicle.type === 'express' || vehicle.type === 'crane' ? -82 : -130,
   axles: [...vehicle.drivers, ...vehicle.leading],
   roofs: [

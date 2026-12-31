@@ -1,7 +1,21 @@
-import { useRef, useState, type PointerEvent } from 'react'
+import { useRef, useReducer, type PointerEvent } from 'react'
 import type { Controls } from './drive'
 import './turnout.css'
 
+function FujiSign() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 80 80">
+      <rect width="80" height="80" fill="#ffbc99" />
+      <circle cx="59" cy="22" r="11" fill="#fff9bd" />
+      <path d="M0 44 Q22 36 34 14H46Q59 36 80 44V80H0Z" fill="#60549a" />
+      <path d="M34 14H46L56 29L44 25L39 31L35 25L25 29Z" fill="#fff9e8" />
+      <path d="M0 43H80V80H0Z" fill="#5cc8ce" />
+      <path d="M11 46H69L46 67H34Z" fill="#655fa0" />
+      <path d="M29 60L42 57L52 61L46 67H34Z" fill="white" />
+      <path d="M9 52H33M46 56H70" stroke="white" strokeWidth="3" />
+    </svg>
+  )
+}
 function Destination({ right, exit }: { right: boolean; exit: boolean }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 80 80">
@@ -71,14 +85,15 @@ function Destination({ right, exit }: { right: boolean; exit: boolean }) {
 }
 
 export function Turnout({ state, index }: { state: Controls; index: number }) {
-  const exit = index === 2
-  const [right, set] = useState(state.points.right)
+  const exit = index >= 2
+  const right = state.points.right
+  const [, refresh] = useReducer((n: number) => n + 1, 0)
   const grip = useRef<{ id: number; x: number; dragged: boolean } | null>(null)
   function choose(next: boolean) {
     if (state.paused || !state.points.choose(index, next)) return
     state.sound.enable()
     state.sound.couple()
-    set(next)
+    refresh()
   }
   function toggle() {
     choose(!right)
@@ -105,7 +120,11 @@ export function Turnout({ state, index }: { state: Controls; index: number }) {
   function button(to: boolean, label: string) {
     return (
       <button className="place" aria-label={label} aria-pressed={right === to} onClick={() => choose(to)}>
-        <Destination right={to} exit={exit} />
+        {to && exit && state.points.destination === '富士山' ? (
+          <FujiSign />
+        ) : (
+          <Destination right={to} exit={exit} />
+        )}
       </button>
     )
   }
@@ -139,7 +158,7 @@ export function Turnout({ state, index }: { state: Controls; index: number }) {
       >
         <span className="arm" />
       </button>
-      {button(true, exit ? '去江南' : '去大海')}
+      {button(true, exit ? '去' + state.points.destination : '去大海')}
     </div>
   )
 }

@@ -352,7 +352,7 @@ export class Jiangnan {
   constructor(private readonly sound: RailwaySound) {}
 
   update(
-    { riverAt: d, riverView: opacity }: Junctions,
+    { branchAt: d, branchView: opacity }: Junctions,
     dt: number,
     blast: boolean,
     book: Almanac,
