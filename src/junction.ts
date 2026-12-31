@@ -22,7 +22,8 @@ function rise(x: number) {
   return x <= 0 || x >= length ? 0 : (elevation / 2) * (1 - Math.cos((tau * x) / length))
 }
 
-export type Station = '云海' | '江南' | '富士山'
+export type Station = '云海' | '江南' | '富士山' | '尼罗河'
+export const viaTunnel = (station: Station) => station === '富士山' || station === '尼罗河'
 
 export class Junctions {
   private routes: Route[] = ['mountain', 'sea']
@@ -44,26 +45,32 @@ export class Junctions {
   get onLake() {
     return this.onBranch && this.station === '富士山'
   }
-  get lakeAt() {
+  get onNile() {
+    return this.onBranch && this.station === '尼罗河'
+  }
+  get viaTunnel() {
+    return this.onBranch && viaTunnel(this.station)
+  }
+  get scenicAt() {
     return this.branchAt - tunnelLength
   }
   get branchView() {
     const exit = this.onRiver ? riverLength - nose : this.branchLength
-    const entry = this.onLake ? (this.lakeAt + 1800) / 1800 : (this.branchAt + nose) / 2000
+    const entry = this.viaTunnel ? (this.scenicAt + 1800) / 1800 : (this.branchAt + nose) / 2000
     return smooth(entry) * smooth((exit - this.branchAt) / 2100)
   }
   get connecting() {
     return this.onRiver && this.branchAt + nose < riverLength
   }
   get destination() {
-    return this.connecting ? '富士山' : this.siding
+    return this.connecting && this.siding === '江南' ? '富士山' : this.siding
   }
   get ticket() {
     return this.booked
   }
   reserve(station: Station) {
     this.booked = station
-    if (!this.connecting) this.siding = station === '富士山' ? station : '江南'
+    this.siding = viaTunnel(station) ? station : '江南'
   }
   private get takingBranch() {
     return this.approach === 2 && this.booked !== '云海'
@@ -88,14 +95,14 @@ export class Junctions {
     // The odometer and wheels never reset. Only the original loop pauses during a detour.
     const main = (distance - this.extra) % circuit
     const joining =
-      this.connecting && this.booked === '富士山' && distance + nose >= this.branchStart + riverLength
+      this.connecting && viaTunnel(this.booked) && distance + nose >= this.branchStart + riverLength
     if (joining || (this.takingBranch && main + nose >= riverEntry && main < riverEntry)) {
       this.connected = joining
       this.branchStart = joining ? this.branchStart + riverLength : distance - main + riverEntry
       this.station = this.booked
       this.booked = '云海'
       this.siding = '江南'
-      this.branchLength = riverLength + (this.station === '富士山' ? tunnelLength : 0)
+      this.branchLength = riverLength + (viaTunnel(this.station) ? tunnelLength : 0)
       this.extra += this.branchLength
     }
     this.branchAt = distance - this.branchStart
@@ -118,7 +125,7 @@ export class Junctions {
       this.pointer =
         this.approach === index ? this.pointer + (target - this.pointer) * (1 - Math.exp(-dt * 17)) : target
     }
-    if (this.approach === 2 && index !== 2) this.siding = '江南'
+    if (this.approach >= 2 && index !== this.approach) this.siding = '江南'
     this.approach = index
     const current = this.distance >= tunnelExit ? 1 : 0
     // Ease the following camera back as the signal comes into view.
@@ -141,16 +148,16 @@ export class Junctions {
     // Before locking the switch, preview the downhill spans beyond the signal.
     const relative = this.takingBranch ? this.distance - riverEntry + x : this.branchAt + x
     const along = snap ? Math.round(relative) : relative
-    // Extra flat spans under the lake tunnel. Keep the previous climb under the rear cars.
-    const lake = this.takingBranch ? this.booked === '富士山' : this.station === '富士山'
-    const size = lake ? riverLength + tunnelLength : riverLength
+    // Extra flat spans under the branch tunnel. Keep the previous climb under the rear cars.
+    const tunnel = viaTunnel(this.takingBranch ? this.booked : this.station)
+    const size = tunnel ? riverLength + tunnelLength : riverLength
     if (along >= 0 && along < size) {
-      const at = lake && along >= riverSlope ? Math.max(riverSlope, along - tunnelLength) : along
+      const at = tunnel && along >= riverSlope ? Math.max(riverSlope, along - tunnelLength) : along
       return { river: true, at }
     }
-    if (this.onRiver && along >= size && this.booked === '富士山' && this.connecting)
+    if (this.onRiver && along >= size && viaTunnel(this.booked) && this.connecting)
       return { river: true, at: Math.min(along - size, riverSlope) }
-    if (this.onLake && this.connected && along < 0 && along >= -riverLength)
+    if (this.viaTunnel && this.connected && along < 0 && along >= -riverLength)
       return { river: true, at: riverLength + along }
     const main = this.onBranch ? riverEntry + along - (along >= size ? size : 0) : this.distance + x
     return { river: false, at: ((snap ? Math.round(main) : main) + circuit) % circuit }

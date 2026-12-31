@@ -2,6 +2,20 @@ import { useRef, useReducer, type PointerEvent } from 'react'
 import type { Controls } from './drive'
 import './turnout.css'
 
+function NileSign() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 80 80">
+      <rect width="80" height="80" fill="#ffb688" />
+      <circle cx="57" cy="21" r="13" fill="#fff8b0" />
+      <path fill="#ffd361" d="M-7 53L30 12L70 53Z" />
+      <path fill="#b75035" d="M30 12L70 53H21Z" />
+      <path fill="#279fa8" d="M0 50H80V80H0Z" />
+      <path fill="#fffed6" stroke="#693549" strokeWidth="2" d="M64 24L29 56H66Q72 43 64 24Z" />
+      <path fill="#912e33" d="M18 58H72L62 67H31Z" />
+      <path stroke="#fff1a9" strokeWidth="3" d="M26 71H54M5 62H16" />
+    </svg>
+  )
+}
 function FujiSign() {
   return (
     <svg aria-hidden="true" viewBox="0 0 80 80">
@@ -120,7 +134,9 @@ export function Turnout({ state, index }: { state: Controls; index: number }) {
   function button(to: boolean, label: string) {
     return (
       <button className="place" aria-label={label} aria-pressed={right === to} onClick={() => choose(to)}>
-        {to && exit && state.points.destination === '富士山' ? (
+        {to && exit && state.points.destination === '尼罗河' ? (
+          <NileSign />
+        ) : to && exit && state.points.destination === '富士山' ? (
           <FujiSign />
         ) : (
           <Destination right={to} exit={exit} />

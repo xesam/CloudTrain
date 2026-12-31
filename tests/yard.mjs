@@ -105,7 +105,11 @@ try {
   assert.ok(width > 145)
   await drag('水果', false)
   assert.equal(await key('水果').count(), 0)
+  // Swiping right from the first page wraps to the last one.
+  assert.equal((await key('小帆船').boundingBox()).width, width)
+  await tap('上一页')
   assert.equal((await key('恐龙').boundingBox()).width, width)
+  await tap('下一页')
   await tap('下一页')
   assert.deepEqual(await items(), ['木头'])
   await drag('水果', true)

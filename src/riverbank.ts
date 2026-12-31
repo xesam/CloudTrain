@@ -149,7 +149,7 @@ export function fallingLeaves(c: Brush, w: number, d: number, t: number) {
 }
 
 // Track the leaf in cab coordinates while the train is parked. Speed releases it.
-const cabWindows: Record<Vehicle['type'], [number, number]> = {
+export const cabWindows: Record<Vehicle['type'], [number, number]> = {
   steam: [115, -148],
   crane: [100, -151],
   express: [264, -127],

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, CloudFog, CloudRain, RefreshCw, Snowflake, Sun, CloudSun, X } from 'lucide-react'
+import { viaTunnel } from './junction'
 import type { Controls } from './drive'
 import { seasons, skies, type Season } from './almanac'
 import { postcard } from './jiangnan'
@@ -55,7 +56,7 @@ export function Seasons({ state, leave }: { state: Controls; leave: () => void }
       <p>
         {state.points.onRiver
           ? '江南 · 继续从这里开'
-          : state.points.ticket === '富士山'
+          : viaTunnel(state.points.ticket)
             ? '江南的四季 · 下次去江南时生效'
             : '去江南 · 第三次选路时点石桥'}
       </p>

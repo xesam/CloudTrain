@@ -1,3 +1,4 @@
+import { Nile } from './nile'
 import { Lake } from './fuji'
 import { riverHeight, riverSlope } from './track'
 import { type Almanac, nextVisit } from './almanac'
@@ -75,6 +76,7 @@ export function drive(
 ) {
   const c = canvas.getContext('2d', { alpha: false })!
   const { points } = state
+  const nile = new Nile()
   const lake = new Lake(state.sound)
   const river = new Jiangnan(state.sound)
   const whale = new CloudWhale()
@@ -153,8 +155,8 @@ export function drive(
     const branchView = points.branchView
     const trackSection = tunnelAt(loop)
     const { openTrack, clearance } = trackSection
-    const start = points.onLake ? riverSlope - points.branchAt : trackSection.start
-    const inside = points.onLake ? tunnelLight(start) : trackSection.inside
+    const start = points.viaTunnel ? riverSlope - points.branchAt : trackSection.start
+    const inside = points.viaTunnel ? tunnelLight(start) : trackSection.inside
     state.sound.setTunnel(inside)
     if (!document.hidden) {
       state.sound.roll(speed, dt)
@@ -222,17 +224,18 @@ export function drive(
       visitor.draw(c, track, loop, cloudTime)
     }
     if (points.onRiver) river.draw(c, w, h, points.branchAt, time, daylight, view, branchView)
-    if (points.onLake) lake.draw(c, w, h, points.lakeAt, time, branchView, daylight, view, dt, newBlast)
+    if (points.onNile) nile.draw(c, w, h, points.scenicAt, time, branchView, daylight, view, dt, newBlast)
+    if (points.onLake) lake.draw(c, w, h, points.scenicAt, time, branchView, daylight, view, dt, newBlast)
     rainCurtain(c, w, h, time, distance, v, rain, false)
     c.save()
     c.translate(x, level)
     c.scale(scale, scale)
     bridge(c, distance, left, right, (h - level) / scale, points, time)
     if (!points.onRiver) {
-      const floor = points.onLake ? riverHeight(riverSlope) : 0
+      const floor = points.viaTunnel ? riverHeight(riverSlope) : 0
       c.save()
       c.translate(0, floor)
-      tunnel(c, start, left, right, (h - level) / scale - floor, time, blast, !points.onLake)
+      tunnel(c, start, left, right, (h - level) / scale - floor, time, blast, !points.viaTunnel)
       c.restore()
     }
     c.save()
@@ -263,7 +266,7 @@ export function drive(
     points.align(c, 0)
     if (vehicle.type === 'steam') whistleSteam(c, blast, time)
     c.restore()
-    const snowfall = points.onLake ? null : points.onRiver ? river.winter : winter
+    const snowfall = points.viaTunnel ? null : points.onRiver ? river.winter : winter
     train(
       c,
       distance,
@@ -282,10 +285,11 @@ export function drive(
       roofs = cargoRoofs(vehicle, state.loads)
     }
     snowfall?.roofs(c, -left, roofs, points)
-    if (points.onRiver) {
+    if (points.onRiver || points.onNile) {
       c.save()
       points.align(c, 0)
-      river.cab(c, vehicle)
+      if (points.onNile) nile.cab(c, vehicle, branchView)
+      else river.cab(c, vehicle)
       c.restore()
     }
     splashes(c, distance, time, v, rain, vehicle.axles, roofs, points)
@@ -318,7 +322,8 @@ export function drive(
             .padStart(2, '0'),
       )
     c.restore()
-    if (points.onLake) lake.foreground(c, w, h, points.lakeAt, time, view, branchView, daylight.night)
+    if (points.onNile) nile.foreground(c, w, h, points.scenicAt, time, view, branchView, daylight.night)
+    if (points.onLake) lake.foreground(c, w, h, points.scenicAt, time, view, branchView, daylight.night)
     if (points.onRiver)
       riverside(c, w, h, points.branchAt, time, branchView * (1 - close), state.almanac.season)
     sky(c, w, h, time, distance, view, true)

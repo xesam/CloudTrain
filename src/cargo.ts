@@ -10,6 +10,7 @@ export const freight = {
   dino: { name: '恐龙', roof: [199, -228, 52] },
   flowers: { name: '鲜花', roof: [38, -200, 254] },
   straw: { name: '稻草', roof: [45, -190, 240] },
+  sailboat: { name: '小帆船', roof: [51, -204, 218] },
 } satisfies Record<string, { name: string; roof: Roof }>
 export type Cargo = keyof typeof freight
 export const cargoKeys = Object.keys(freight) as Cargo[]
@@ -331,7 +332,43 @@ function straw(c: Brush, blast: number, time = 0) {
   line(c, -17, 0, -11, 4, '#ffcf7e', 3)
   c.restore()
 }
-const drawLoad = { straw, logs, fruit, car, digger, animals, dino, flowers }
+function sailboat(c: Brush, blast: number, time: number) {
+  // The mast travels flat on the cradles, with the rolled sail lashed below.
+  box(c, 42, -100, 248, 13, 3, '#ae5341', ink, 3)
+  for (const x of [77, 245]) {
+    box(c, x - 13, -149, 26, 59, 4, gradient(c, x - 13, 0, 26, 0, '#ffcc6a', '#a94129'), ink, 3)
+    fastener(c, x, -98, 6)
+  }
+  box(c, 52, -204, 222, 12, 5, gold, ink, 3)
+  oval(c, 275, -198, 9, 9, '#ffa02e', ink, 3)
+  box(c, 61, -192, 203, 33, 15, gradient(c, 0, -192, 0, 33, cream, '#ffe296', '#c67645'), ink, 3)
+  for (const x of [82, 139, 196, 240]) {
+    line(c, x, -187, x + 9, -165, '#c68653', 3)
+    box(c, x - 9, -205, 10, 48, 3, '#d74435', ink, 2)
+  }
+  c.save()
+  c.translate(56, -199)
+  c.rotate(blast * (0.65 + 0.19 * Math.sin(time * 19)))
+  path(c, 'M0 -5Q-24 0 -44 -18L-36 -1L-51 9Q-27 21 0 6Z', red, ink, 3)
+  c.restore()
+  path(
+    c,
+    'M20 -173Q163 -154 312 -184Q285 -112 225 -111H103Q49 -113 20 -173Z',
+    gradient(c, 0, -173, 0, 63, '#5cf7ea', '#169fb1', '#17548b'),
+    ink,
+    5,
+  )
+  path(c, 'M20 -175Q177 -155 311 -186L306 -172Q177 -142 26 -162Z', cream, ink, 3)
+  path(c, 'M51 -132Q143 -119 278 -136L260 -122Q163 -105 67 -120Z', red)
+  for (const x of [111, 165, 219]) {
+    const y = x === 219 ? -144 : -140
+    oval(c, x, y, 11, 11, gold, ink, 2.5)
+    oval(c, x, y, 6, 6, '#223454')
+    oval(c, x - 2, y - 2, 2, 2, cream)
+  }
+  for (const x of [77, 245]) box(c, x - 6, -164, 12, 58, 4, '#ffd47a', ink, 3)
+}
+const drawLoad = { sailboat, straw, logs, fruit, car, digger, animals, dino, flowers }
 export function payload(c: Brush, key: Cargo, blast: number, time = 0) {
   c.save()
   c.lineCap = 'round'

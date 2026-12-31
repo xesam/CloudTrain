@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, X } from 'lucide-react'
 import { postcard } from './jiangnan'
+import { nileCard } from './nile'
 import { summitCard } from './fuji'
 import { box, gradient, halo, line, oval, path, random } from './paint'
 import type { Controls } from './drive'
@@ -24,6 +25,7 @@ function Ticket({ place, season }: { place: Station; season: Season }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const c = ref.current!.getContext('2d')!
+    if (place === '尼罗河') return nileCard(c)
     if (place === '江南') return postcard(c, season)
     if (place === '富士山') return summitCard(c)
     c.save()
@@ -50,7 +52,7 @@ function Ticket({ place, season }: { place: Station; season: Season }) {
   }, [place, season])
   return <canvas ref={ref} width={400} height={480} aria-hidden="true" />
 }
-const captions = { 云海: '沿环线直行', 江南: '石桥与银杏', 富士山: '雪顶与倒影' }
+const captions = { 云海: '沿环线直行', 江南: '石桥与银杏', 富士山: '雪顶与倒影', 尼罗河: '金字塔与白帆' }
 export function Stations({ state, leave }: { state: Controls; leave: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const { points } = state
@@ -80,7 +82,7 @@ export function Stations({ state, leave }: { state: Controls; leave: () => void 
         {points.connecting ? '离开江南' : points.onBranch ? '下一圈' : '第三处岔路'} · 到了路口还可以拨红球
       </p>
       <div className="trees" role="group" aria-label="目的地">
-        {(['云海', '江南', '富士山'] as const).map((place) =>
+        {(['云海', '江南', '富士山', '尼罗河'] as const).map((place) =>
           points.connecting && place === '江南' ? null : (
             <button
               key={place}
