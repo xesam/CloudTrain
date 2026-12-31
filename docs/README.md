@@ -1,5 +1,7 @@
 # 云间列车 · 文档索引
 
+[项目总纲 · 旅行的平静](design/README.md)
+
 [游戏介绍与玩法](../README.md) · [版本记录](../README.md#版本记录) · [运行与试玩](../README.md#运行) · [美术风格](design/art.md)
 
 ## 知乐的旅行手记

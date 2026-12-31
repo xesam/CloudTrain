@@ -6,6 +6,8 @@
 
 在线游玩：https://xesam.github.io/CloudTrain/
 
+[项目总纲 · 旅行的平静](docs/design/README.md)
+
 ![知乐号驶过悬索桥](docs/assets/season-01/images/知乐号.jpg)
 
 ## 自由驾驶
