@@ -24,18 +24,18 @@ export class Camera {
     this.clouds += (Math.max(0, -view) - this.clouds) * ease
   }
 
-  frame(w: number, h: number, lookAhead: number) {
+  frame(w: number, h: number, lookAhead: number, river = 0) {
     const { close, far, clouds } = this
     const scenery = far - clouds
     const follow = 1 - far - close
     const base = Math.min(w / 1140, h / 770)
     const nearScale = Math.min(w / 435, h / 315)
-    const reveal = lookAhead * follow
+    const reveal = Math.max(lookAhead, river * 0.46) * follow
     const zoom = sceneryScale ** scenery * cloudsScale ** clouds * (nearScale / base) ** close
     const scale = base * zoom * (1 - 0.26 * reveal)
     // Place the whole train at one third in clouds and slightly left in scenery.
     // Keep the tail clear of the whistle on the steepest climb.
-    const rail = h * (0.63 * follow + 0.655 * close + 0.6 * scenery + 0.637 * clouds)
+    const rail = h * ((0.63 + river * 0.096) * follow + 0.655 * close + 0.6 * scenery + 0.637 * clouds)
     const center = w * (0.53 * follow + 0.43 * close + 0.45 * scenery + clouds / 3 - 0.14 * reveal)
     const cab = center + (cabCenter - trainCenter) * base * (sceneryScale * scenery + cloudsScale * clouds)
     return { scale, rail, x: cab - cabCenter * scale, close, far, clouds, scenery }

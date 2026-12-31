@@ -10,3 +10,12 @@ export const tunnelExit = entrance + tunnelLength
 const second = tunnelExit + 2 * span
 export const forks = [first, second]
 export const circuit = second + forkLength + span + bridgeOffset
+
+// Optional excursion. Both ends meet a tower on the level part of the main line.
+export const riverEntry = circuit - bridgeOffset
+export const riverLength = 12 * span
+export const riverSlope = 3 * span
+export function riverHeight(at: number) {
+  const u = Math.min(at, riverLength - at) / riverSlope
+  return u <= 0 ? 0 : u >= 1 ? 480 : 240 * (1 - Math.cos(Math.PI * u))
+}

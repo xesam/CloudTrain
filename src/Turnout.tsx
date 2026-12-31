@@ -1,12 +1,29 @@
 import { useRef, useState, type PointerEvent } from 'react'
 import type { Controls } from './drive'
-import type { Route } from './junction'
 import './turnout.css'
 
-function Destination({ route }: { route: Route }) {
+function Destination({ right, exit }: { right: boolean; exit: boolean }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 80 80">
-      {route === 'mountain' ? (
+      {exit ? (
+        <>
+          <rect width="80" height="80" fill={right ? '#f7c689' : '#96cdeb'} />
+          {right ? (
+            <>
+              <path fill="#57a4a0" d="M0 55H80V80H0Z" />
+              <path d="M0 59Q40 -15 80 59H62Q40 18 18 59Z" fill="#ad6050" stroke="#502b40" strokeWidth="4" />
+              <path d="M18 65H48M45 71H61" stroke="#fff3cb" strokeWidth="3" />
+            </>
+          ) : (
+            <path
+              fill="#fff7df"
+              stroke="#875269"
+              strokeWidth="3"
+              d="M19 58a12 12 0 0 1 0-24a19 19 0 0 1 37-2a13 13 0 1 1 4 26Z"
+            />
+          )}
+        </>
+      ) : !right ? (
         <>
           <rect width="80" height="80" fill="#80d5ff" />
           <circle cx="55" cy="24" r="12" fill="#fff5a9" />
@@ -54,16 +71,17 @@ function Destination({ route }: { route: Route }) {
 }
 
 export function Turnout({ state, index }: { state: Controls; index: number }) {
-  const [route, set] = useState(state.points.choice)
+  const exit = index === 2
+  const [right, set] = useState(state.points.right)
   const grip = useRef<{ id: number; x: number; dragged: boolean } | null>(null)
-  function choose(next: Route) {
+  function choose(next: boolean) {
     if (state.paused || !state.points.choose(index, next)) return
     state.sound.enable()
     state.sound.couple()
     set(next)
   }
   function toggle() {
-    choose(route === 'sea' ? 'mountain' : 'sea')
+    choose(!right)
   }
   function slide(e: PointerEvent) {
     const p = grip.current
@@ -73,7 +91,7 @@ export function Turnout({ state, index }: { state: Controls; index: number }) {
     p.dragged = true
     const b = e.currentTarget.getBoundingClientRect()
     const offset = e.clientX - (b.left + b.width / 2)
-    if (Math.abs(offset) > 4) choose(offset < 0 ? 'mountain' : 'sea')
+    if (Math.abs(offset) > 4) choose(offset > 0)
   }
   function release(e: PointerEvent) {
     const p = grip.current
@@ -84,10 +102,10 @@ export function Turnout({ state, index }: { state: Controls; index: number }) {
     }
     grip.current = null
   }
-  function button(to: Route, label: string) {
+  function button(to: boolean, label: string) {
     return (
-      <button className="place" aria-label={label} aria-pressed={route === to} onClick={() => choose(to)}>
-        <Destination route={to} />
+      <button className="place" aria-label={label} aria-pressed={right === to} onClick={() => choose(to)}>
+        <Destination right={to} exit={exit} />
       </button>
     )
   }
@@ -96,13 +114,13 @@ export function Turnout({ state, index }: { state: Controls; index: number }) {
       role="group"
       aria-label="前方岔路口"
       className="turnout"
-      data-route={route}
+      data-route={right ? 'right' : 'left'}
       onKeyDown={(e) => {
-        if (e.key === 'ArrowLeft') choose('mountain')
-        if (e.key === 'ArrowRight') choose('sea')
+        if (e.key === 'ArrowLeft') choose(false)
+        if (e.key === 'ArrowRight') choose(true)
       }}
     >
-      {button('mountain', '去雪山')}
+      {button(false, exit ? '沿云海直行' : '去雪山')}
       <button
         className="points-lever"
         aria-label="扳动道岔"
@@ -121,7 +139,7 @@ export function Turnout({ state, index }: { state: Controls; index: number }) {
       >
         <span className="arm" />
       </button>
-      {button('sea', '去大海')}
+      {button(true, exit ? '去江南' : '去大海')}
     </div>
   )
 }

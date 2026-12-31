@@ -361,6 +361,33 @@ function freight(c: Brush, v: Vehicle, windows: number) {
   for (let i = 0; i < 3; i++) path(c, 'M' + (383 + i * 17) + ' -70h9l-20 20h-9Z', '#ffcc63')
 }
 
+function diesel(c: Brush, v: Vehicle, windows: number, angle: number) {
+  box(c, 45, -195, 56, 18, 6, iron(c, -195, 18), black, 3)
+  box(c, 6, -182, 247, 96, 10, enamel(c, -182, 96, v), black, 4)
+  box(c, 14, -177, 230, 5, 2, sun)
+  box(c, 107, -165, 117, 58, 6, iron(c, -165, 58), black, 3)
+  for (let x = 116; x < 224; x += 12) line(c, x, -160, x, -112, '#db8a44', 5)
+  oval(c, 58, -136, 37, 37, brass(c, -173, 74), black, 3)
+  oval(c, 58, -136, 31, 31, '#252139', shade, 2)
+  c.save()
+  c.translate(58, -136)
+  c.rotate(angle)
+  for (let i = 0; i < 5; i++) {
+    path(c, 'M0 -4Q-12 -18 -3 -28Q12 -30 9 -16L4 -3Z', gradient(c, -6, 0, 16, 0, '#7195ad', '#fff1bf'))
+    c.rotate(tau / 5)
+  }
+  oval(c, 0, 0, 7, 7, sun, black, 2)
+  c.restore()
+  path(c, 'M233 -87V-214H395L408 -157Q424 -156 424 -140V-87Z', enamel(c, -221, 137, v), black, 4)
+  box(c, 226, -224, 182, 15, 7, iron(c, -224, 15), black, 3)
+  line(c, 234, -220, 399, -220, sun, 2)
+  glass(c, 251, -198, 60, 53, windows)
+  glass(c, 323, -198, 60, 53, windows)
+  path(c, 'M9 -102H236L255 -119H422V-105H259L241 -92H9Z', cream, bronze, 2)
+  lettering(c, v, 317, -118)
+  for (let i = 0; i < 3; i++) path(c, 'M' + (383 + i * 17) + ' -70h9l-20 20h-9Z', '#ffcc63')
+}
+
 function pantograph(c: Brush, x: number, roof: number, single: boolean, blast: number) {
   c.save()
   c.translate(x, roof)
@@ -498,7 +525,15 @@ function loadCar(c: Brush, v: Vehicle, d: number, first: boolean, lit: number) {
   }
 }
 
-export function locomotive(c: Brush, v: Vehicle, d: number, light: boolean, windows: number, blast: number) {
+export function locomotive(
+  c: Brush,
+  v: Vehicle,
+  d: number,
+  light: boolean,
+  windows: number,
+  blast: number,
+  time = 0,
+) {
   c.save()
   c.lineJoin = 'round'
   if (v.type === 'steam') {
@@ -509,6 +544,7 @@ export function locomotive(c: Brush, v: Vehicle, d: number, light: boolean, wind
     else {
       chassis(c, v, d, true)
       if (v.type === 'freight') freight(c, v, windows)
+      else if (v.type === 'diesel') diesel(c, v, windows, time * 1.65 + d * 0.011)
       else if (v.type === 'electric') electric(c, v, windows, blast)
       else crane(c, v, d, windows, blast)
     }
@@ -527,10 +563,10 @@ export function locomotive(c: Brush, v: Vehicle, d: number, light: boolean, wind
   }
   c.restore()
 }
-export function wagon(c: Brush, v: Vehicle, distance: number, load: Cargo | undefined, blast = 0) {
+export function wagon(c: Brush, v: Vehicle, distance: number, load: Cargo | undefined, blast = 0, time = 0) {
   c.save()
   chassis(c, v, distance, false)
-  if (load) payload(c, load, blast)
+  if (load) payload(c, load, blast, time)
   c.restore()
 }
 export const trainLengthBehindCab = capacity * spacing
@@ -544,20 +580,25 @@ export function train(
   blast: number,
   loads: Cargo[],
   points: Junctions,
+  time: number,
 ) {
   for (let i = 0; i < capacity && i * spacing < extent; i++) {
     c.save()
     points.align(c, -(i + 1) * spacing)
     c.translate(-(i + 1) * spacing, 0)
     const first = i === loads.length
-    if (loads[i]) wagon(c, v, distance, loads[i], blast)
-    else if (v.type === 'steam' || v.id === 'mint' || v.id === 'bolt') coach(c, distance, first, windows, v)
+    if (loads[i]) {
+      const butterfly = points.onRiver && loads[i] === 'flowers'
+      const flight = Math.max(0, 1 - Math.abs(points.riverAt - 8600) / 800)
+      wagon(c, v, distance, loads[i], butterfly ? flight : blast, time + i)
+    } else if (v.type === 'steam' || v.type === 'diesel' || v.id === 'mint' || v.id === 'bolt')
+      coach(c, distance, first, windows, v)
     else if (v.type === 'express') express(c, v, distance, windows, false, first)
     else loadCar(c, v, distance, first, windows)
     c.restore()
   }
   c.save()
   points.align(c, 0)
-  locomotive(c, v, distance, light, windows, blast)
+  locomotive(c, v, distance, light, windows, blast, time)
   c.restore()
 }

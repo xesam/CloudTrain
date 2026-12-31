@@ -2,21 +2,21 @@
 
 [项目总纲 · 旅行的平静](design/README.md)
 
-[游戏介绍与玩法](../README.md) · [版本记录](../README.md#版本记录) · [运行与试玩](../README.md#运行) · [美术风格](design/art.md)
+[游戏介绍与玩法](../README.md) · [版本记录](../README.md#版本记录) · [运行与试玩](../README.md#运行) · [美术风格](design/art.md) · [世界与场景设计](design/world.md)
 
 ## 知乐的旅行手记
 
 | 季别 | 进度 | 从这里读起 |
 | --- | --- | --- |
 | [第一季 · 知乐的旅行手记](seasons/season-01/README.md) | 已记录 v1.0.0 至 v2.9.0 | [已走过的路](seasons/season-01/README.md#已走过的路) · [家人的故事](seasons/season-01/README.md#家人的故事) · [隐藏彩蛋](seasons/season-01/README.md#隐藏彩蛋) |
-| [第二季 · 知乐开火车看世界](seasons/season-02/README.md) | 规划中 | [新车和货物](seasons/season-02/README.md#出发前) · [小河边的一年](seasons/season-02/README.md#小河边的一年) · [开火车看世界](seasons/season-02/README.md#开火车看世界) · [拟定顺序](seasons/season-02/README.md#先修哪一段路) |
+| [第二季 · 知乐开火车看世界](seasons/season-02/README.md) | [v3.0.0 烟雨江南已通车](seasons/season-02/README.md#小河边的红风车) | [新车和货物](seasons/season-02/README.md#出发前) · [小河边的一年](seasons/season-02/README.md#小河边的一年) · [开火车看世界](seasons/season-02/README.md#开火车看世界) · [后续计划](seasons/season-02/README.md#先修哪一段路) |
 
 ## 新内容放在哪里
 
 | 要记录的内容 | 位置 | 写法 |
 | --- | --- | --- |
 | 玩家现在能体验的玩法 | [项目 README](../README.md) | 说明怎样操作、能看到什么，附代表性截图或试玩片段。 |
-| 跨季沿用的设计原则 | `design/` | 按主题记录。已有[美术风格](design/art.md)，产品定位、交互和声音设计可按需补充。 |
+| 跨季沿用的设计原则 | `design/` | 按主题记录。已有[美术风格](design/art.md)和[世界与场景设计](design/world.md)，产品定位、交互和声音设计可按需补充。 |
 | 某一季的旅行计划和试玩故事 | `seasons/season-01/README.md` 等 | 保留旅行手记的口吻，分开写已经开通的旅程、待尝试的想法和实际试玩反应。 |
 | 多季共用的游戏内容清单 | `content/` | 需要跨季查阅时，按机车、货物、天气、目的地或角色建档，标出首次登场的季别和版本。 |
 | 截图和试玩视频 | `assets/season-01/` 等 | 按素材首次收录的季别归档，分别放入 [images/](assets/season-01/images/) 和 [videos/](assets/season-01/videos/)。 |

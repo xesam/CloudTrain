@@ -1,3 +1,4 @@
+import { Jiangnan, riverside } from './jiangnan'
 import { Junctions } from './junction'
 import { cargoRoofs, type Cargo } from './cargo'
 import { fleet, capacity, spacing } from './fleet'
@@ -70,6 +71,8 @@ export function drive(
 ) {
   const c = canvas.getContext('2d', { alpha: false })!
   const { points } = state
+  const river = new Jiangnan()
+  const row = () => state.sound.row()
   const whale = new CloudWhale()
   const pilot = new FoxPilot()
   const island = new DinosaurIsland()
@@ -87,6 +90,7 @@ export function drive(
   let frame = 0,
     previous = 0,
     time = 0,
+    cloudTime = 0,
     v = state.speed,
     blast = 0
   let w = 0,
@@ -100,7 +104,10 @@ export function drive(
     canvas.height = Math.round(h * dpr)
   }
   const silenceHiddenTrain = () => {
-    if (document.hidden) state.sound.stopWheels()
+    if (document.hidden) {
+      state.sound.stopWheels()
+      state.sound.setRain(0)
+    }
   }
   document.addEventListener('visibilitychange', silenceHiddenTrain)
   const observer = new ResizeObserver(resize)
@@ -135,15 +142,19 @@ export function drive(
     const distance = state.distance
     const newBlast = Boolean(state.burst)
     const last = points.approach
-    points.update(distance, dt, newBlast)
+    const loop = points.update(distance, dt, newBlast)
     if (last !== points.approach) approach(points.approach)
-    const trackSection = tunnelAt(distance)
+    const riverView = points.riverView
+    const trackSection = tunnelAt(loop)
     const { start, inside, openTrack, clearance } = trackSection
     state.sound.setTunnel(inside)
-    if (!document.hidden) state.sound.roll(speed, dt)
+    if (!document.hidden) {
+      state.sound.roll(speed, dt)
+      state.sound.diesel(vehicle.type === 'diesel', v)
+    }
     blast = state.horn || state.burst ? 1 : Math.max(0, blast - dt * 2.3)
     camera.update(state.view, dt)
-    const view = camera.frame(w, h, points.lookAhead)
+    const view = camera.frame(w, h, points.lookAhead, riverView)
     const { close, clouds, rail, x, scale } = view
     // In scenery view, follow both ends of the train over the crest.
     const cab = points.height(210)
@@ -152,31 +163,36 @@ export function drive(
     const track = visitorTrack(w, h, rail, scale, close)
     track.visibility *= clearance
     const horn = Boolean(state.horn || state.burst)
-    const departed = visitor.update(
-      dt,
-      time,
-      v,
-      openTrack &&
-        !whale.reserved &&
-        !pilot.reserved &&
-        !island.reserved &&
-        !weather.reserved &&
-        !winter.reserved,
-      horn,
-      track,
-      reply,
-    )
-    if (departed) whale.afterMeeting()
-    // At high speed, fit each encounter into the same stretch of open track.
-    // The look-ahead checks use distance per second of scene time.
-    const sceneDt = dt * Math.max(1, speed)
-    const sceneSpeed = Math.min(1, speed)
-    if (whale.update(sceneDt, openTrack, clearance, close, newBlast, breathe)) pilot.afterWhale()
-    if (pilot.update(sceneDt, sceneSpeed, trackSection, close, newBlast, swoop)) island.afterFlight()
-    if (island.update(sceneDt, sceneSpeed, trackSection, close, newBlast, coo)) weather.afterIsland()
-    if (weather.update(sceneDt, sceneSpeed, distance, trackSection, thunder)) winter.afterRainbow()
-    winter.update(sceneDt, sceneSpeed, trackSection, newBlast)
-    state.sound.setRain(weather.rain)
+    if (points.onRiver) river.update(points.riverAt, dt, newBlast, row)
+    else {
+      cloudTime += dt
+      const departed = visitor.update(
+        dt,
+        cloudTime,
+        v,
+        openTrack &&
+          !whale.reserved &&
+          !pilot.reserved &&
+          !island.reserved &&
+          !weather.reserved &&
+          !winter.reserved,
+        horn,
+        track,
+        reply,
+      )
+      if (departed) whale.afterMeeting()
+      // At high speed, fit each encounter into the same stretch of open track.
+      // The look-ahead checks use distance per second of scene time.
+      const sceneDt = dt * Math.max(1, speed)
+      const sceneSpeed = Math.min(1, speed)
+      if (whale.update(sceneDt, openTrack, clearance, close, newBlast, breathe)) pilot.afterWhale()
+      if (pilot.update(sceneDt, sceneSpeed, trackSection, close, newBlast, swoop)) island.afterFlight()
+      if (island.update(sceneDt, sceneSpeed, trackSection, close, newBlast, coo)) weather.afterIsland()
+      if (weather.update(sceneDt, sceneSpeed, loop, trackSection, thunder)) winter.afterRainbow()
+      winter.update(sceneDt, sceneSpeed, trackSection, newBlast)
+    }
+    const rain = weather.rain * (1 - riverView) + river.rain * riverView
+    state.sound.setRain(document.hidden ? 0 : rain)
     daylight.update(time, newBlast, inside)
     state.burst = 0
     shiftX = x
@@ -191,16 +207,19 @@ export function drive(
     const left = -x / scale,
       right = (w - x) / scale
     c.setTransform(dpr, 0, 0, dpr, 0, 0)
-    sky(c, w, h, time, distance, view, false)
-    winter.hills(c, w, h, distance, view)
-    weather.backdrop(c, w, h, distance, view)
-    rainCurtain(c, w, h, time, distance, v, weather.rain, false)
-    visitor.draw(c, track, distance, time)
+    if (riverView < 1) {
+      sky(c, w, h, time, distance, view, false)
+      winter.hills(c, w, h, loop, view)
+      weather.backdrop(c, w, h, loop, view)
+      visitor.draw(c, track, loop, cloudTime)
+    }
+    if (points.onRiver) river.draw(c, w, h, points.riverAt, time, daylight, view, riverView)
+    rainCurtain(c, w, h, time, distance, v, rain, false)
     c.save()
     c.translate(x, level)
     c.scale(scale, scale)
     bridge(c, distance, left, right, (h - level) / scale, points, time)
-    tunnel(c, start, left, right, (h - level) / scale, time, blast)
+    if (!points.onRiver) tunnel(c, start, left, right, (h - level) / scale, time, blast)
     c.save()
     // Let the exhaust trail back horizontally to keep visitors in sight.
     const passing = Math.max(
@@ -211,6 +230,7 @@ export function drive(
       weather.rainbow * 0.85,
       winter.snow,
       points.scenery,
+      riverView,
       daylight.night * 0.75,
       daylight.glow,
     )
@@ -230,19 +250,20 @@ export function drive(
       distance,
       state.light,
       -left,
-      Math.max(weather.rain, winter.snow, daylight.night),
+      Math.max(rain, points.onRiver ? 0 : winter.snow, daylight.night),
       vehicle,
       blast,
       state.loads,
       points,
+      time,
     )
     if (roofEngine !== vehicle || roofLoads !== state.loads) {
       roofEngine = vehicle
       roofLoads = state.loads
       roofs = cargoRoofs(vehicle, state.loads)
     }
-    winter.roofs(c, -left, roofs, points)
-    splashes(c, distance, time, v, weather.rain, vehicle.axles, roofs, points)
+    if (!points.onRiver) winter.roofs(c, -left, roofs, points)
+    splashes(c, distance, time, v, rain, vehicle.axles, roofs, points)
     if (inside > 0) {
       c.save()
       c.globalAlpha = inside * (1 - clouds * 0.8)
@@ -272,9 +293,10 @@ export function drive(
             .padStart(2, '0'),
       )
     c.restore()
+    if (points.onRiver) riverside(c, w, h, points.riverAt, time, riverView * (1 - close))
     sky(c, w, h, time, distance, view, true)
-    rainCurtain(c, w, h, time, distance, v, weather.rain, true)
-    winter.flurry(c, w, h, distance)
+    rainCurtain(c, w, h, time, distance, v, rain, true)
+    if (!points.onRiver) winter.flurry(c, w, h, loop)
   }
   frame = requestAnimationFrame(draw)
   return () => {

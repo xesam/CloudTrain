@@ -12,6 +12,9 @@ export class RailwaySound {
   private rainLevel = 0
   private inside = 0
   private wheels?: Wheels
+  private motor?: AudioBufferSourceNode
+  private engineGain?: GainNode
+  private motorSpeed = -1
   private held = false
   muted = false
   enable() {
@@ -84,6 +87,45 @@ export class RailwaySound {
     this.rainLevel = level
     this.rainFilter?.frequency.setTargetAtTime(1600 + 2100 * level, ctx.currentTime, 0.12)
     this.rain.gain.setTargetAtTime(level * 0.44, ctx.currentTime, 0.065)
+  }
+  row() {
+    if (!this.ctx || this.muted || document.hidden) return
+    this.puff(this.ctx.currentTime, 640, 0.094, 0.36)
+    this.puff(this.ctx.currentTime + 0.14, 1050, 0.038, 0.42)
+  }
+  diesel(active: boolean, speed: number) {
+    const ctx = this.ctx
+    if (!ctx || !this.master) return
+    if (!active || this.muted) {
+      if (this.motor) {
+        this.engineGain!.gain.setTargetAtTime(0, ctx.currentTime, 0.028)
+        this.motor.stop(ctx.currentTime + 0.16)
+        this.motor = undefined
+        this.motorSpeed = -1
+      }
+      return
+    }
+    if (this.motorSpeed === speed) return
+    this.motorSpeed = speed
+    if (!this.motor) {
+      const motor = (this.motor = ctx.createBufferSource())
+      const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
+      const data = buffer.getChannelData(0)
+      for (let i = 0; i < data.length; i++) {
+        const phase = (2 * Math.PI * i) / ctx.sampleRate
+        const pulse = 0.62 + 0.31 * Math.sin(phase * 9) + 0.07 * Math.sin(phase * 18)
+        data[i] =
+          pulse * (0.58 * Math.sin(phase * 72) + 0.28 * Math.sin(phase * 108) + 0.14 * Math.sin(phase * 171))
+      }
+      motor.buffer = buffer
+      motor.loop = true
+      this.engineGain = ctx.createGain()
+      this.engineGain.gain.value = 0
+      motor.connect(this.engineGain).connect(this.master)
+      motor.start()
+    }
+    this.motor.playbackRate.setTargetAtTime(1 + speed * 0.56, ctx.currentTime, 0.16)
+    this.engineGain!.gain.setTargetAtTime(0.082 + speed * 0.027, ctx.currentTime, 0.08)
   }
   thunder() {
     const ctx = this.ctx
@@ -253,6 +295,7 @@ export class RailwaySound {
     this.wheels.roll(speed, dt)
   }
   stopWheels() {
+    this.diesel(false, 0)
     this.wheels?.roll(0, 0)
   }
   dispose() {

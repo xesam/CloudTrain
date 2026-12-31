@@ -42,7 +42,7 @@ function Game() {
       onPointerUpCapture={() => state.sound.enable()}
       onPointerDownCapture={() => state.sound.enable()}
     >
-      <canvas ref={canvas} aria-label={vehicle.name + '穿行在落日云海间'} />
+      <canvas ref={canvas} aria-label={vehicle.name + (state.points.onRiver ? '驶过烟雨江南' : '穿行在落日云海间')} />
       <h1>
         云间列车
         <svg viewBox="0 0 194 18" aria-hidden="true">

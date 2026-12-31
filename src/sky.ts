@@ -192,7 +192,11 @@ export function makeSky(
         ((d * [0.012, 0.028, 0.056, 0.101, 0.175, 0.315, 0.45, 0.67][i] + t * (4 + i)) * unit) % sw
       const y = h * (levels[i] + (horizon[i] - levels[i]) * clouds + close * 0.19) - scale * 245
       // The nearest crest can pass over the locomotive without hiding it completely.
-      const alpha = i === 5 ? 1 - 0.32 * clouds : i === 3 || i === 4 ? 1 - landscape : 1
+      const alpha = front
+        ? (1 - points.riverView) * (i === 5 ? 1 - 0.32 * clouds : 1)
+        : i === 3 || i === 4
+          ? 1 - landscape
+          : 1
       if (!alpha) continue
       const layer = banks[i]
       for (let x = -offset; x < w; x += sw) {

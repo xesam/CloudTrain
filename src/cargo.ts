@@ -8,6 +8,7 @@ export const freight = {
   digger: { name: '挖掘机', roof: [74, -202, 80] },
   animals: { name: '小动物', roof: [42, -197, 53] },
   dino: { name: '恐龙', roof: [199, -228, 52] },
+  flowers: { name: '鲜花', roof: [38, -200, 254] },
 } satisfies Record<string, { name: string; roof: Roof }>
 export type Cargo = keyof typeof freight
 export const cargoKeys = Object.keys(freight) as Cargo[]
@@ -241,12 +242,51 @@ function dino(c: Brush, blast: number) {
     line(c, x + 13, -117, x + 13, -90, cream, 4)
   }
 }
-const drawLoad = { logs, fruit, car, digger, animals, dino }
-export function payload(c: Brush, key: Cargo, blast: number) {
+function flowers(c: Brush, blast: number, time = 0) {
+  for (let i = 0; i < 9; i++) {
+    c.save()
+    c.translate(37 + i * 32, -122)
+    c.rotate(Math.sin(i * 19 + time * 2) * 0.065)
+    const top = -42 - 18 * Math.sin(i * 1.7) ** 2
+    line(c, 0, 6, 0, top, ink, 7)
+    line(c, 0, 5, 0, top, '#70ae4c', 4)
+    path(c, 'M0 2Q-22 1 -23 -28Q-7 -26 0 -9Q4 -31 21 -36Q24 -9 0 2Z', '#70ba55', '#245343', 3)
+    c.translate(0, top)
+    for (let j = 0; j < 5; j++) {
+      c.rotate(Math.PI * 0.4)
+      oval(c, 0, -11, 10, 12, [cream, '#ff656a', '#ffad29', '#ff9cb5'][i % 4], '#9f4245', 1.6)
+    }
+    oval(c, 0, 0, 8, 8, gold, ink, 2)
+    c.restore()
+  }
+  box(c, 14, -121, 304, 34, 5, gradient(c, 0, -121, 0, 34, '#ffdf89', '#ce7133'), ink, 3)
+  line(c, 16, -104, 316, -104, '#954037', 2)
+  for (let x = 25; x < 313; x += 46) {
+    box(c, x, -126, 11, 38, 2, '#ffde8a', ink, 2)
+    oval(c, x + 5, -116, 2, 2, ink)
+  }
+  for (let i = 0; i < 2; i++) {
+    c.save()
+    c.translate(
+      85 + 151 * i + Math.sin(time * 4 + i) * blast * 31,
+      -196 - (70 + 12 * Math.sin(time * 6 + i)) * blast,
+    )
+    c.scale(0.53 + 0.45 * Math.sin(time * 12 + i) * blast, 0.7)
+    for (const sign of [-1, 1]) {
+      oval(c, 13 * sign, -10, 12, 15, i ? '#66e5f6' : '#c893ff', ink, 3)
+      oval(c, 11 * sign, 8, 9, 8, cream, ink, 3)
+      oval(c, 15 * sign, -13, 4, 4, cream)
+    }
+    oval(c, 0, 0, 4, 13, ink)
+    c.restore()
+  }
+}
+const drawLoad = { logs, fruit, car, digger, animals, dino, flowers }
+export function payload(c: Brush, key: Cargo, blast: number, time = 0) {
   c.save()
   c.lineCap = 'round'
   c.lineJoin = 'round'
-  drawLoad[key](c, blast)
+  drawLoad[key](c, blast, time)
   if (blast && (key === 'animals' || key === 'dino')) {
     c.globalAlpha = blast
     c.translate(key === 'animals' ? 218 : 284, -226 - 23 * blast)
